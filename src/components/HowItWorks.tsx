@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Factory, Store, User, Warehouse, Handshake } from "lucide-react";
 
-import journeyBanner from "../../app/ChatGPT Image Feb 13, 2026, 11_34_38 PM.png";
+import journeyBanner from "../../public/illustrations/journey-banner.webp";
 
 type JourneyKey = "customer" | "vendor" | "store" | "godown" | "mill";
 

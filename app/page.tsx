@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BadgeCheck, ChevronDown, Factory, Home, MapPin, Scale, Store, Tag, Wallet } from "lucide-react";
 
 import HeroSection from "@/components/HeroSection";
+import HowItWorks from "@/components/HowItWorks";
 import ItemArt from "@/components/ItemArt";
 import RatesExplorer from "@/components/RatesExplorer";
 
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
 };
 
 const WHY = [
-  { icon: Tag, title: "No bargaining", desc: "Rates shown upfront" },
-  { icon: Scale, title: "Honest weighing", desc: "Digital scale at your door" },
-  { icon: BadgeCheck, title: "Verified partners", desc: "Checked by ScrapCo" },
-  { icon: Wallet, title: "Paid on the spot", desc: "Cash or UPI" },
+  { icon: Tag, title: "No bargaining", desc: "Rates are shown upfront. You know the price before we arrive." },
+  { icon: Scale, title: "Honest weighing", desc: "Digital scale at your door, weighed in front of you." },
+  { icon: BadgeCheck, title: "Verified partners", desc: "Every pickup partner is checked and works directly with ScrapCo." },
+  { icon: Wallet, title: "Paid on the spot", desc: "Cash or UPI as soon as the scrap is weighed." },
 ];
 
 const STEPS = [
@@ -38,9 +39,9 @@ const STEPS = [
 ];
 
 const PICKUP_FROM = [
-  { icon: Home, title: "Homes", desc: "Newspaper, books, bottles, utensils, iron and small metal items." },
-  { icon: Store, title: "Shops", desc: "Cartons, cardboard, packaging and damaged goods." },
-  { icon: Factory, title: "Factories", desc: "Bulk metal, plastic and industrial scrap. Larger loads on request." },
+  { icon: Home, title: "Household scrap", desc: "Newspaper, books, plastic bottles, old utensils, iron and small metal items." },
+  { icon: Store, title: "Shop scrap", desc: "Cartons, cardboard, packaging material and damaged goods." },
+  { icon: Factory, title: "Factory scrap", desc: "Bulk iron and metal, plastic waste and industrial scrap. Larger loads on request." },
 ];
 
 const AREAS = [
@@ -80,21 +81,25 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <HeroSection />
 
-      {/* Trust strip */}
+      {/* Why ScrapCo */}
       <section className="border-y border-slate-200/70 bg-white">
-        <ul className="sc-container grid grid-cols-2 gap-x-4 gap-y-5 py-6 lg:grid-cols-4">
-          {WHY.map(({ icon: Icon, title, desc }, i) => (
-            <li key={title} className="flex items-center gap-3">
-              <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-xl " + (i % 2 ? "bg-sky-50 text-sky-600" : "bg-brand-50 text-brand-600")}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-ink">{title}</div>
-                <div className="text-xs text-slate-500">{desc}</div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="sc-container py-10 sm:py-12">
+          <div className="sc-eyebrow">Why ScrapCo</div>
+          <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">Selling scrap, without the hassle</h2>
+          <ul className="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY.map(({ icon: Icon, title, desc }, i) => (
+              <li key={title} className="flex items-start gap-3">
+                <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-xl " + (i % 2 ? "bg-sky-50 text-sky-600" : "bg-brand-50 text-brand-600")}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="font-bold text-ink">{title}</div>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">{desc}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* Live rates */}
@@ -103,6 +108,7 @@ export default function HomePage() {
           <div>
             <div className="sc-eyebrow">Today&apos;s rates</div>
             <h2 className="sc-h2">See the price before you book</h2>
+            <p className="sc-lead">Upfront rates for paper, metals, appliances, e-waste and vehicles. No bargaining at the door.</p>
           </div>
           <p className="text-sm text-slate-500">Tap any item to book it.</p>
         </div>
@@ -113,7 +119,7 @@ export default function HomePage() {
 
       {/* Three steps */}
       <section className="sc-container pt-20 sm:pt-24">
-        <div className="sc-eyebrow">How it works</div>
+        <div className="sc-eyebrow">Booking a pickup</div>
         <h2 className="sc-h2">Three steps. That&apos;s it.</h2>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
@@ -127,6 +133,26 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Purpose and the ScrapCo network */}
+      <section className="sc-container pt-20 sm:pt-24">
+        <div className="rounded-[2rem] bg-paper p-6 ring-1 ring-slate-200/70 sm:p-10">
+          <div className="max-w-3xl">
+            <div className="sc-eyebrow">Our purpose</div>
+            <p className="mt-3 font-display text-xl font-bold leading-snug text-ink sm:text-2xl">
+              ScrapCo is building a simple way for households and small businesses to sell scrap with transparent pricing,
+              doorstep pickup, and payment on pickup.
+            </p>
+            <p className="mt-3 text-sm leading-6 text-slate-600">
+              Every pickup moves through one clear chain, from your door to verified vendors, sorting stores, godowns and
+              recycling mills, so scrap is reused instead of wasted.
+            </p>
+          </div>
+          <div className="mt-10">
+            <HowItWorks />
+          </div>
+        </div>
       </section>
 
       {/* What we pick up */}
@@ -168,6 +194,7 @@ export default function HomePage() {
               <MapPin className="h-4 w-4" /> Service areas
             </div>
             <h2 className="sc-h2">Now live in your city</h2>
+            <p className="mt-3 text-slate-600">Free doorstep pickup in Narnaul, Singhana and Gorakhpur. More cities soon.</p>
             <div className="mt-5 flex flex-wrap gap-2">
               {AREAS.map((a) => (
                 <Link

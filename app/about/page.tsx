@@ -1,8 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 
-import HowItWorks from "@/components/HowItWorks";
-
 export const metadata: Metadata = {
   title: "About ScrapCo",
   description:
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+    <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       <div className="sc-eyebrow">About us</div>
       <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">About ScrapCo</h1>
       <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
@@ -43,10 +41,6 @@ export default function AboutPage() {
             />
           </div>
         </div>
-      </div>
-
-      <div className="mt-16">
-        <HowItWorks />
       </div>
     </main>
   );

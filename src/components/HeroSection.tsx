@@ -55,8 +55,9 @@ export default function HeroSection() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-md text-lg leading-8 text-slate-600">
-            Free doorstep pickup. Weighed on a digital scale. Paid on the spot.
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            Book a free doorstep pickup in under a minute. A verified ScrapCo partner comes to your home or shop, weighs your
+            scrap on a digital scale and pays you on the spot.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
