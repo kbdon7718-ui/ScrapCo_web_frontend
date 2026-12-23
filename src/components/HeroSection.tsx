@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -102,11 +102,14 @@ export default function HeroSection() {
         <div className="absolute -right-48 -top-28 h-[34rem] w-[34rem] rounded-full bg-emerald-200/25 blur-3xl" />
       </div>
 
-      <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+      {/* Two balanced rows on desktop: text | illustration, then benefits | live rates.
+          On phones the blocks simply stack in this order. */}
+      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          className="lg:col-start-1 lg:row-start-1"
         >
           <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
@@ -141,45 +144,59 @@ export default function HeroSection() {
             </motion.div>
           </div>
 
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            {[
-              { title: "Fair rates", desc: "Digital weighing", icon: CheckCircle2 },
-              { title: "Quick confirm", desc: "Within a few hours", icon: Clock },
-              { title: "Cash or UPI", desc: "Paid at pickup", icon: ShieldCheck },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl bg-white/70 p-5 shadow-sm ring-1 ring-slate-200/60 backdrop-blur"
-              >
-                <item.icon className="h-5 w-5 text-green-600" />
-                <div className="mt-2 text-sm font-semibold text-slate-900">
-                  {item.title}
-                </div>
-                <div className="mt-1 text-sm text-slate-600">{item.desc}</div>
-              </div>
-            ))}
-          </div>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06 }}
-          className="lg:pt-2"
+          className="lg:col-start-2 lg:row-start-1"
         >
-          <div className="grid gap-4">
-            <div className="relative overflow-hidden rounded-3xl bg-white/70 p-4 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
-              <div className="relative mx-auto aspect-[4/3] w-full max-w-md">
-                <Image
-                  src="/illustrations/hero-pickup.png"
-                  alt="Pickup booking illustration"
-                  fill
-                  className="object-contain"
-                  priority
-                />
+          <div className="relative overflow-hidden rounded-3xl bg-white/70 p-4 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
+            <div className="relative mx-auto aspect-[4/3] w-full max-w-md">
+              <Image
+                src="/illustrations/hero-pickup.png"
+                alt="Pickup booking illustration"
+                fill
+                className="object-contain"
+                priority
+              />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="grid gap-3 sm:grid-cols-3 lg:col-start-1 lg:row-start-2 lg:grid-cols-1 lg:self-stretch lg:content-center"
+        >
+          {[
+            { title: "Fair rates", desc: "Weighed on a digital scale in front of you", icon: CheckCircle2 },
+            { title: "Quick pickup", desc: "The nearest partner gets your request in minutes", icon: Clock },
+            { title: "Cash or UPI", desc: "Paid on the spot, right after weighing", icon: ShieldCheck },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="flex gap-4 rounded-2xl bg-white/70 p-5 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:flex-col sm:gap-2 lg:flex-row lg:items-center lg:gap-4"
+            >
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-50 ring-1 ring-green-100">
+                <item.icon className="h-5 w-5 text-green-600" />
+              </span>
+              <div>
+                <div className="text-sm font-semibold text-slate-900">{item.title}</div>
+                <div className="mt-1 text-sm text-slate-600">{item.desc}</div>
               </div>
             </div>
+          ))}
+        </motion.div>
 
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.14 }}
+          className="lg:col-start-2 lg:row-start-2"
+        >
             <div
               onMouseMove={shine.onMove}
               onMouseLeave={shine.onLeave}
@@ -243,7 +260,6 @@ export default function HeroSection() {
               </div>
             </div>
             </div>
-          </div>
         </motion.div>
       </div>
     </section>
