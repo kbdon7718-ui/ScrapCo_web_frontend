@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Check, CheckCircle2, Loader2, MapPin, RefreshCw, X } from "lucide-react";
 
 import CustomerSignIn from "@/components/CustomerSignIn";
+import ItemArt from "@/components/ItemArt";
 import { getApiBaseUrl, getMyProfile, isValidIndianMobile, localPhone } from "@/lib/customerApi";
 import { CATEGORIES, fetchScrapCatalog, formatRate, type ScrapItem } from "@/lib/scrapCatalog";
 import { signOutCustomer, useCustomerSession } from "@/lib/useCustomerSession";
@@ -76,6 +77,15 @@ export default function RequestPickupForm() {
       // Throws when the backend only has placeholder types, which cannot be booked.
       const fromApi = await fetchScrapCatalog();
       if (!fromApi.length) throw new Error("empty");
+      // Items picked on the home page or rates page arrive as ?items=id1,id2.
+      const wanted = new URLSearchParams(window.location.search).get("items")?.split(",").filter(Boolean) ?? [];
+      const preset = fromApi.filter((t) => wanted.includes(t.id));
+      if (preset.length) {
+        setItems((prev) =>
+          prev.length ? prev : preset.map((t) => ({ id: t.id, qty: t.unit === "unit" ? "1" : "" })),
+        );
+        setCategory(preset[0].category);
+      }
       setScrapTypes(fromApi);
       setTypesState("ready");
     } catch {
@@ -305,7 +315,7 @@ export default function RequestPickupForm() {
       {session.token && session.email ? (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 ring-1 ring-brand-100">
           <span>Signed in as {session.email}</span>
-          <button type="button" onClick={signOutCustomer} className="text-xs font-semibold text-brand-900 underline-offset-2 hover:underline">
+          <button type="button" onClick={signOutCustomer} className="text-xs font-semibold text-brand-800 underline-offset-2 hover:underline">
             Not you? Sign out
           </button>
         </div>
@@ -347,12 +357,12 @@ export default function RequestPickupForm() {
                       onClick={() => setCategory(c.key)}
                       className={
                         "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition " +
-                        (active ? "bg-brand-950 text-white" : "bg-paper text-slate-700 ring-1 ring-black/5 hover:bg-white")
+                        (active ? "bg-sky-500 text-white shadow-sm" : "bg-paper text-slate-700 ring-1 ring-slate-200 hover:bg-white")
                       }
                     >
                       {c.short}
                       {count ? (
-                        <span className={"rounded-full px-1.5 text-[11px] " + (active ? "bg-lime-accent text-brand-950" : "bg-brand-100 text-brand-800")}>
+                        <span className={"rounded-full px-1.5 text-[11px] " + (active ? "bg-white/25 text-white" : "bg-brand-100 text-brand-800")}>
                           {count}
                         </span>
                       ) : null}
@@ -361,7 +371,7 @@ export default function RequestPickupForm() {
                 })}
               </div>
             ) : null}
-            <div className="mt-3 flex flex-wrap gap-2" role="tabpanel">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" role="tabpanel">
               {visibleTypes.map((t) => {
                 const checked = items.some((x) => x.id === t.id);
                 return (
@@ -371,13 +381,20 @@ export default function RequestPickupForm() {
                     onClick={() => toggleType(t.id)}
                     aria-pressed={checked}
                     className={
-                      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 transition " +
-                      (checked ? "bg-brand-700 text-white ring-brand-700" : "bg-white text-slate-700 ring-black/10 hover:ring-brand-500/40")
+                      "relative flex items-center gap-2.5 rounded-2xl p-2.5 pr-3 text-left ring-1 transition " +
+                      (checked ? "bg-brand-50 ring-2 ring-brand-400" : "bg-white ring-slate-200 hover:ring-sky-300")
                     }
                   >
-                    {checked ? <Check className="h-4 w-4" /> : null}
-                    {t.name}
-                    {t.rate ? <span className={checked ? "text-brand-100" : "text-slate-500"}>{formatRate(t)}</span> : null}
+                    <ItemArt name={t.name} size={36} animate={checked} className="shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block text-[13px] font-semibold leading-tight text-ink">{t.name}</span>
+                      {t.rate ? <span className="mt-0.5 block text-[11px] text-slate-500">{formatRate(t)}</span> : null}
+                    </span>
+                    {checked ? (
+                      <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-brand-500 text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -395,6 +412,7 @@ export default function RequestPickupForm() {
               const perItem = type?.unit === "unit";
               return (
                 <div key={it.id} className={"flex items-center gap-3 rounded-2xl bg-white px-3 py-2 ring-1 " + (err ? "ring-red-300" : "ring-black/10")}>
+                  <ItemArt name={name} size={32} className="shrink-0" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold text-ink">{name}</div>
                     {type ? <div className="text-xs text-slate-500">{formatRate(type)}</div> : null}
@@ -431,7 +449,7 @@ export default function RequestPickupForm() {
             {estimatedAmount != null ? (
               <div className="flex justify-between rounded-xl bg-brand-50 px-3 py-2 text-sm ring-1 ring-brand-100">
                 <span className="text-brand-800">Estimated amount you get</span>
-                <span className="font-semibold text-brand-900">₹{estimatedAmount.toLocaleString("en-IN")}</span>
+                <span className="font-semibold text-brand-800">₹{estimatedAmount.toLocaleString("en-IN")}</span>
               </div>
             ) : null}
             {estimatedAmount != null ? (

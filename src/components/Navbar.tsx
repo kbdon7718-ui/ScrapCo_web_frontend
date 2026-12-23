@@ -57,7 +57,7 @@ export default function Navbar() {
           <span className="relative inline-flex h-9 w-9 overflow-hidden rounded-xl bg-white ring-1 ring-black/5">
             <Image src="/icon.png" alt="ScrapCo logo" fill sizes="36px" className="object-contain p-1" priority />
           </span>
-          <span className="font-display text-lg font-extrabold tracking-tight text-brand-950">ScrapCo</span>
+          <span className="font-display text-lg font-extrabold tracking-tight text-ink">ScrapCo</span>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -69,7 +69,7 @@ export default function Navbar() {
                 href={item.href}
                 className={
                   "rounded-full px-3 py-2 text-sm font-semibold transition-colors " +
-                  (active ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:text-brand-900")
+                  (active ? "bg-sky-50 text-sky-700" : "text-slate-600 hover:text-sky-700")
                 }
               >
                 {item.label}
@@ -78,7 +78,7 @@ export default function Navbar() {
           })}
           <a
             href={`tel:${CAREERS_PHONE}`}
-            className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-brand-900"
+            className="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-sky-700"
           >
             Careers
           </a>
@@ -102,7 +102,7 @@ export default function Navbar() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-950 ring-1 ring-black/10 lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink ring-1 ring-black/10 lg:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
@@ -132,7 +132,7 @@ export default function Navbar() {
                         onClick={() => setOpen(false)}
                         className={
                           "rounded-2xl px-4 py-3 text-[15px] font-semibold " +
-                          (active ? "bg-brand-50 text-brand-800" : "text-slate-800 hover:bg-slate-50")
+                          (active ? "bg-sky-50 text-sky-700" : "text-slate-800 hover:bg-slate-50")
                         }
                       >
                         {item.label}

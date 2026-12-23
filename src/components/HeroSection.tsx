@@ -1,89 +1,123 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight, BadgeCheck, MapPin, Scale, Wallet } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, MapPin } from "lucide-react";
 
-const TRUST = [
-  { icon: Scale, label: "Digital weighing" },
-  { icon: BadgeCheck, label: "Verified partners" },
-  { icon: Wallet, label: "Cash or UPI on the spot" },
-];
+import ItemArt from "@/components/ItemArt";
+import { fetchScrapCatalog, formatRate, type ScrapItem } from "@/lib/scrapCatalog";
+
+// The most common things people sell. Matched by name against the live catalog.
+const QUICK_PICKS = ["Newspaper", "Cardboard", "Iron", "Split / Window AC (1.5 Ton)", "Laptop", "Bike"];
+const QUICK_LABELS: Record<string, string> = { "Split / Window AC (1.5 Ton)": "AC" };
 
 export default function HeroSection() {
-  return (
-    <section className="relative overflow-hidden bg-brand-950 text-white">
-      <div aria-hidden="true" className="sc-dots pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-brand-600/30 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 -left-32 h-[30rem] w-[30rem] rounded-full bg-lime-accent/10 blur-3xl" />
+  const [catalog, setCatalog] = useState<ScrapItem[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
 
-      <div className="sc-container relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/90 ring-1 ring-white/15 backdrop-blur">
-            <MapPin className="h-3.5 w-3.5 text-lime-accent" />
+  useEffect(() => {
+    fetchScrapCatalog().then(setCatalog).catch(() => setCatalog([]));
+  }, []);
+
+  const picks = useMemo(
+    () =>
+      QUICK_PICKS.map((name) => {
+        const item = catalog.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        return { name, label: QUICK_LABELS[name] || name, item };
+      }),
+    [catalog],
+  );
+
+  const pickedIds = picks.filter((p) => picked.includes(p.name) && p.item).map((p) => p.item!.id);
+  const bookHref = pickedIds.length ? `/request?items=${pickedIds.join(",")}` : "/rates";
+
+  function toggle(name: string) {
+    setPicked((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
+  }
+
+  return (
+    <section className="sc-wash relative overflow-hidden">
+      <div className="sc-container relative grid items-center gap-12 pb-16 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[1fr_0.95fr] lg:pb-24 lg:pt-20">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
+            <MapPin className="h-3.5 w-3.5 text-sky-500" />
             Narnaul · Singhana · Gorakhpur
           </div>
 
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
+          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.04] text-ink sm:text-6xl">
             Sell your scrap
             <br />
-            <span className="text-lime-accent">from home</span>
+            <span className="relative inline-block">
+              <span className="relative z-10 bg-gradient-to-r from-brand-500 to-sky-500 bg-clip-text text-transparent">from home</span>
+              <svg aria-hidden="true" viewBox="0 0 220 14" className="absolute -bottom-1 left-0 z-0 w-full text-sky-200" preserveAspectRatio="none">
+                <path d="M2 10 C 60 2, 140 2, 218 9" stroke="currentColor" strokeWidth="6" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
-            Book a free doorstep pickup in under a minute. A verified ScrapCo partner comes to your home or shop, weighs your
-            scrap on a digital scale and pays you on the spot.
+          <p className="mt-6 max-w-md text-lg leading-8 text-slate-600">
+            Free doorstep pickup. Weighed on a digital scale. Paid on the spot.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/request" className="sc-btn-lime h-14 px-7 text-base">
+            <Link href="/request" className="sc-btn-primary h-14 px-7 text-base">
               Book a free pickup <ArrowRight className="h-5 w-5" />
             </Link>
-            <Link href="/rates" className="sc-btn-ghost-dark h-14 px-7 text-base">
+            <Link href="/rates" className="sc-btn-ghost h-14 px-7 text-base">
               Check today&apos;s rates
             </Link>
           </div>
+        </div>
 
-          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-            {TRUST.map(({ icon: Icon, label }) => (
-              <li key={label} className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
-                <Icon className="h-4 w-4 text-lime-accent" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </motion.div>
+        <div className="relative">
+          <ItemArt name="1f4b8" size={64} animate className="absolute -left-3 -top-8 z-10 hidden animate-float drop-shadow-sm sm:block" />
+          <ItemArt name="1f69a" size={72} className="absolute -bottom-9 -right-2 z-10 animate-float-slow drop-shadow-sm" hoverAnimate />
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08 }}
-          className="relative"
-        >
-          <div className="relative overflow-hidden rounded-[2rem] bg-white/95 p-4 shadow-2xl ring-1 ring-white/20">
-            <div className="relative mx-auto aspect-[4/3] w-full">
-              <Image src="/illustrations/hero-pickup.png" alt="Booking a scrap pickup on the phone" fill priority className="object-contain" sizes="(min-width: 1024px) 40vw, 90vw" />
+          <div className="sc-card relative p-5 sm:p-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="font-display text-lg font-bold text-ink">What are you selling today?</div>
+              <span className="shrink-0 text-xs font-medium text-slate-400">Tap to pick</span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              {picks.map((p) => {
+                const on = picked.includes(p.name);
+                return (
+                  <button
+                    key={p.name}
+                    type="button"
+                    onClick={() => toggle(p.name)}
+                    aria-pressed={on}
+                    className={
+                      "group relative flex flex-col items-center rounded-2xl px-2 pb-3 pt-4 text-center transition " +
+                      (on ? "bg-brand-50 ring-2 ring-brand-400" : "bg-paper ring-1 ring-slate-200/70 hover:-translate-y-0.5 hover:bg-white hover:ring-sky-300")
+                    }
+                  >
+                    {on ? (
+                      <span className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-brand-500 text-white">
+                        <Check className="h-3 w-3" />
+                      </span>
+                    ) : null}
+                    <ItemArt name={p.name} size={48} animate={on} />
+                    <span className="mt-2 text-sm font-semibold text-ink">{p.label}</span>
+                    <span className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      {p.item ? formatRate(p.item) : "\u00a0"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-sky-50 px-4 py-3">
+              <span className="text-sm text-sky-900">
+                {picked.length ? `${picked.length} item${picked.length > 1 ? "s" : ""} picked` : "Pick one or more"}
+              </span>
+              <Link href={bookHref} className="inline-flex items-center gap-1.5 text-sm font-bold text-sky-700 hover:text-sky-800">
+                {picked.length ? "Book these" : "See all 40+ items"} <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
-
-          <div className="absolute -bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:w-64">
-            <div className="rounded-2xl bg-white p-4 text-ink shadow-xl ring-1 ring-black/5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>How it works</span>
-                <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">3 steps</span>
-              </div>
-              <ol className="mt-3 space-y-2 text-sm">
-                {["Book in 1 minute", "Partner weighs at your door", "Get paid instantly"].map((s, i) => (
-                  <li key={s} className="flex items-center gap-2.5">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-900 text-[11px] font-bold text-white">{i + 1}</span>
-                    <span className="font-medium">{s}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

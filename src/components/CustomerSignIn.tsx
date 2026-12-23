@@ -125,7 +125,7 @@ export default function CustomerSignIn({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
         >
           {loading ? "Please wait…" : mode === "signin" ? label.signin : label.signup}
         </button>

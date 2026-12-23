@@ -293,22 +293,22 @@ function JourneyCard({
       className={
         "relative flex-1 overflow-hidden rounded-3xl p-6 text-left transition-all duration-300 ease-out hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 " +
         (isActive
-          ? "bg-brand-950 text-white ring-1 ring-brand-950 shadow-[0_16px_32px_-16px_rgba(3,42,27,0.6)]"
+          ? "bg-sky-50 ring-2 ring-sky-400 shadow-[0_16px_32px_-20px_rgba(2,132,199,0.6)]"
           : "bg-white ring-1 ring-black/5")
       }
     >
       <div className="flex items-start justify-between gap-3">
-        <div className={"inline-flex h-11 w-11 items-center justify-center rounded-2xl " + (isActive ? "bg-lime-accent text-brand-950" : "bg-brand-50 text-brand-700")}>
+        <div className={"inline-flex h-11 w-11 items-center justify-center rounded-2xl " + (isActive ? "bg-sky-500 text-white" : "bg-brand-50 text-brand-700")}>
           <Icon className="h-5 w-5" />
         </div>
         {isActive ? (
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-lime-accent ring-1 ring-white/15">
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">
             Selected
           </span>
         ) : null}
       </div>
-      <div className={"mt-4 font-display text-base font-bold " + (isActive ? "text-white" : "text-ink")}>{role.stepLabel}</div>
-      <div className={"mt-1 text-sm " + (isActive ? "text-white/70" : "text-slate-600")}>{role.short}</div>
+      <div className={"mt-4 font-display text-base font-bold " + "text-ink"}>{role.stepLabel}</div>
+      <div className={"mt-1 text-sm " + "text-slate-600"}>{role.short}</div>
     </motion.button>
   );
 }

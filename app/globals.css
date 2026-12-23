@@ -1,26 +1,34 @@
 @import "tailwindcss";
 
 /* ScrapCo design tokens -------------------------------------------------------
-   Deep forest green brand with a fresh lime accent on a warm off-white page. */
+   Clean white pages, fresh green for actions, sky blue as the second accent. */
 @theme {
   --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fadf;
-  --color-brand-200: #a6f4c5;
-  --color-brand-300: #6ce9a6;
-  --color-brand-400: #32d583;
-  --color-brand-500: #12b76a;
-  --color-brand-600: #039855;
-  --color-brand-700: #027a48;
-  --color-brand-800: #05603a;
-  --color-brand-900: #054f31;
-  --color-brand-950: #032a1b;
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532d;
+  --color-brand-950: #052e16;
 
-  --color-lime-accent: #c6f432;
-  --color-ink: #0c1a14;
-  --color-paper: #f7f7f2;
+  --color-ink: #0f172a;
+  --color-paper: #f6f9fb;
+  --color-lime-accent: #bef264;
+
+  --animate-float: sc-float 6s ease-in-out infinite;
+  --animate-float-slow: sc-float 9s ease-in-out infinite;
+
+  @keyframes sc-float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(-3deg); }
+  }
 }
 
 :root {
@@ -33,7 +41,7 @@ html {
 }
 
 body {
-  background: var(--color-paper);
+  background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -53,24 +61,25 @@ h1, h2, h3, .font-display {
 /* Shared building blocks */
 @layer components {
   .sc-container { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-  .sc-eyebrow { @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700; }
-  .sc-h2 { @apply mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl; }
+  .sc-eyebrow { @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-sky-600; }
+  .sc-h2 { @apply mt-2 text-3xl font-bold leading-tight text-ink sm:text-4xl; }
   .sc-lead { @apply mt-3 max-w-2xl text-base leading-7 text-slate-600; }
-  .sc-card { @apply rounded-3xl bg-white ring-1 ring-black/5 shadow-[0_1px_2px_rgba(12,26,20,0.04),0_8px_24px_-12px_rgba(12,26,20,0.12)]; }
-  .sc-btn, .sc-btn-primary, .sc-btn-lime, .sc-btn-ghost, .sc-btn-ghost-dark {
+  .sc-card { @apply rounded-3xl bg-white ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_30px_-18px_rgba(15,23,42,0.18)]; }
+  .sc-btn, .sc-btn-primary, .sc-btn-lime, .sc-btn-sky, .sc-btn-ghost, .sc-btn-ghost-dark {
     @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
-  .sc-btn-primary { @apply bg-brand-700 text-white shadow-[0_10px_24px_-10px_rgba(2,122,72,0.7)] hover:bg-brand-800; }
-  .sc-btn-lime { @apply bg-lime-accent text-brand-950 hover:brightness-95; }
-  .sc-btn-ghost { @apply bg-white text-ink ring-1 ring-black/10 hover:bg-slate-50; }
-  .sc-btn-ghost-dark { @apply bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15; }
-  .sc-chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-black/5; }
+  .sc-btn-primary, .sc-btn-lime { @apply bg-brand-500 text-white shadow-[0_10px_22px_-12px_rgba(22,163,74,0.8)] hover:bg-brand-600; }
+  .sc-btn-sky { @apply bg-sky-500 text-white shadow-[0_10px_22px_-12px_rgba(2,132,199,0.8)] hover:bg-sky-600; }
+  .sc-btn-ghost, .sc-btn-ghost-dark { @apply bg-white text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300; }
+  .sc-chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200; }
 }
 
-/* Soft dotted texture used on dark brand sections */
-.sc-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 18px 18px;
+/* Soft sky and green wash used behind the hero and CTA panels */
+.sc-wash {
+  background:
+    radial-gradient(60% 70% at 85% 10%, rgba(56, 189, 248, 0.16), transparent 70%),
+    radial-gradient(50% 60% at 5% 90%, rgba(74, 222, 128, 0.16), transparent 70%),
+    #ffffff;
 }
 
 /* Hide scrollbars on horizontal tab rows while keeping them scrollable */

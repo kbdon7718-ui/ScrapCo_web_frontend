@@ -50,11 +50,11 @@ export default function RequestPage() {
         <RequestPickupForm />
       </div>
 
-      <div className="mt-8 rounded-3xl bg-brand-950 p-6 text-white">
-        <div className="font-display text-base font-bold">What happens after you book</div>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-white/80">
+      <div className="mt-8 rounded-3xl bg-sky-50 p-6 ring-1 ring-sky-100">
+        <div className="font-display text-base font-bold text-ink">What happens after you book</div>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-700">
           <li>We send your request to the nearest verified partner right away.</li>
-          <li>The partner accepts and calls you, then comes in your chosen time slot. Follow each step on <a href="/my-pickups" className="font-semibold text-lime-accent hover:underline">My Pickups</a>.</li>
+          <li>The partner accepts and calls you, then comes in your chosen time slot. Follow each step on <a href="/my-pickups" className="font-semibold text-sky-700 hover:underline">My Pickups</a>.</li>
           <li>Scrap is weighed in front of you and you get paid in cash or UPI.</li>
         </ol>
       </div>
