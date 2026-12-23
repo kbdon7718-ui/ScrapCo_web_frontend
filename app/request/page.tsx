@@ -1,4 +1,4 @@
-﻿import RequestPickupForm from "@/components/RequestPickupForm";
+import RequestPickupForm from "@/components/RequestPickupForm";
 
 import type { Metadata } from "next";
 
@@ -52,8 +52,8 @@ export default function RequestPage() {
       <div className="mt-8 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
         <div className="text-sm font-semibold text-slate-900">What happens after you book</div>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
-          <li>Our team calls you to confirm the time.</li>
-          <li>A verified partner reaches your address in the chosen slot.</li>
+          <li>We send your request to the nearest verified partner right away.</li>
+          <li>The partner accepts and calls you, then comes in your chosen time slot. Follow each step on <a href="/my-pickups" className="font-semibold text-green-700 hover:underline">My Pickups</a>.</li>
           <li>Scrap is weighed in front of you and you get paid in cash or UPI.</li>
         </ol>
       </div>

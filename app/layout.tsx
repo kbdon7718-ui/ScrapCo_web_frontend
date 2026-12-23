@@ -3,6 +3,7 @@ import "./globals.css";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PasswordRecoveryWatcher from "@/components/PasswordRecoveryWatcher";
 
 const siteUrl = "https://scrapco.app";
 
@@ -59,6 +60,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <PasswordRecoveryWatcher />
         <Navbar />
         {children}
         <Footer />

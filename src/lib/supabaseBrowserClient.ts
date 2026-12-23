@@ -1,6 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+// One shared browser client: several components use auth, and separate
+// instances would race each other over the stored session and URL callbacks.
+let client: SupabaseClient | null = null;
 
 export function getSupabaseBrowserClient() {
+  if (client) return client;
+
   // IMPORTANT: In Next.js client bundles, env vars are only inlined when referenced directly.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -16,12 +22,12 @@ export function getSupabaseBrowserClient() {
     );
   }
 
-  return createClient(url, anonKey, {
+  client = createClient(url, anonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
     },
   });
+  return client;
 }
-
