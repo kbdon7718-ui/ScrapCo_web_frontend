@@ -1,4 +1,4 @@
-import HeroSection from "@/components/HeroSection";
+﻿import HeroSection from "@/components/HeroSection";
 import HowItWorks from "@/components/HowItWorks";
 import Link from "next/link";
 
@@ -70,43 +70,65 @@ export default function HomePage() {
       />
       <HeroSection />
 
-      <section className="mt-12 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="text-sm font-semibold text-green-600">Why ScrapCo</div>
-          <h2 className="mt-2 text-lg font-semibold text-slate-900">
-            Trusted pickup partners
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Verified vendors, transparent rates, and fast scheduling.
-          </p>
+      <section className="mt-16">
+        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">What we pick up</div>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          From homes, shops and factories
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            {
+              title: "Household scrap",
+              desc: "Newspaper, books, plastic bottles, old utensils, iron and small metal items.",
+            },
+            {
+              title: "Shop scrap",
+              desc: "Cartons, cardboard, packaging material and damaged goods.",
+            },
+            {
+              title: "Factory scrap",
+              desc: "Bulk iron and metal, plastic waste and industrial scrap. Larger loads on request.",
+            },
+          ].map((c) => (
+            <div key={c.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="text-lg font-semibold text-slate-900">{c.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{c.desc}</p>
+            </div>
+          ))}
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="text-sm font-semibold text-green-600">Payment on pickup</div>
-          <h2 className="mt-2 text-lg font-semibold text-slate-900">
-            Get paid on pickup
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-                Payment is handled at the time of collection.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="text-sm font-semibold text-green-600">Convenience</div>
-          <h2 className="mt-2 text-lg font-semibold text-slate-900">
-            Book in under a minute
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Raise a pickup request from any device—no app needed.
-          </p>
+        <p className="mt-4 text-sm text-slate-600">
+          Not sure if we take something?{" "}
+          <Link href="/contact" className="font-semibold text-green-700 hover:text-green-800">
+            Ask us
+          </Link>
+          .
+        </p>
+      </section>
+
+      <div className="mt-16"><HowItWorks /></div>
+
+      <section className="mt-16">
+        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Why ScrapCo</div>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          Selling scrap, without the hassle
+        </h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { title: "No bargaining", desc: "Rates are shown upfront. You know the price before we arrive." },
+            { title: "Honest weighing", desc: "Digital scale at your door, weighed in front of you." },
+            { title: "Verified partners", desc: "Every pickup partner is checked and works directly with ScrapCo." },
+            { title: "Paid on the spot", desc: "Cash or UPI as soon as the scrap is weighed." },
+          ].map((c) => (
+            <div key={c.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 className="text-base font-semibold text-slate-900">{c.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{c.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <HowItWorks />
-
       <section className="mt-12 rounded-3xl bg-sky-50 p-8 ring-1 ring-sky-100">
         <h2 className="text-xl font-semibold text-slate-900">Service Areas</h2>
-        <p className="mt-2 text-sm text-slate-600">
-          We currently support pickups in selected areas.
-        </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {[
             { label: "Narnaul, Haryana", href: "/locations/narnaul" },

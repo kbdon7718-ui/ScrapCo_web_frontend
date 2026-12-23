@@ -1,4 +1,4 @@
-import RequestPickupForm from "@/components/RequestPickupForm";
+﻿import RequestPickupForm from "@/components/RequestPickupForm";
 
 import type { Metadata } from "next";
 
@@ -43,30 +43,21 @@ export default function RequestPage() {
       />
       <h1 className="text-2xl font-semibold text-slate-900">Book a Pickup</h1>
       <p className="mt-2 text-sm text-slate-600">
-        We are currently serving selected locations. Submit your pickup request and our team will confirm shortly.
+        Narnaul, Singhana and Gorakhpur. Free pickup, payment on the spot.
       </p>
       <div className="mt-6">
         <RequestPickupForm />
       </div>
 
-      <p className="mt-3 text-xs font-semibold text-slate-500">Currently operating in limited zones.</p>
-
-    <div className="mt-8 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
-      <div className="text-sm font-semibold text-slate-900">What happens next?</div>
-      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-        <li>You submit your pickup details.</li>
-        <li>We confirm the slot.</li>
-        <li>A verified pickup partner visits your location.</li>
-      </ol>
-      <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Currently serving</div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {["Narnaul, Haryana", "Singhana, Rajasthan", "Gorakhpur, UP"].map((a) => (
-          <span key={a} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
-            {a}
-          </span>
-        ))}
+      <div className="mt-8 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
+        <div className="text-sm font-semibold text-slate-900">What happens after you book</div>
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
+          <li>Our team calls you to confirm the time.</li>
+          <li>A verified partner reaches your address in the chosen slot.</li>
+          <li>Scrap is weighed in front of you and you get paid in cash or UPI.</li>
+        </ol>
       </div>
-    </div>
+
     </main>
   );
 }

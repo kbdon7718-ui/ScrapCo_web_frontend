@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -171,7 +171,7 @@ export default function HowItWorks() {
             From request to recycling
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-            Click any step to explore how ScrapCo supports each role.
+            Tap a step to see what happens.
           </p>
         </div>
 
@@ -214,61 +214,37 @@ export default function HowItWorks() {
             transition={{ duration: 0.22, ease: "easeOut" }}
             className="overflow-hidden rounded-3xl bg-white/70 p-6 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:p-8"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
-                  {activeRole.stepLabel}
+            <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+              {activeRole.stepLabel}
+            </div>
+            <h3 className="mt-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+              {activeRole.title}
+            </h3>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {[
+                { title: "What ScrapCo does", items: activeRole.helps },
+                { title: "Why it works for them", items: activeRole.whyJoin },
+              ].map((block) => (
+                <div key={block.title} className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
+                  <div className="text-sm font-semibold text-slate-900">{block.title}</div>
+                  <ul className="mt-3 space-y-2 text-sm text-slate-700">
+                    {block.items.map((b) => (
+                      <li key={b} className="flex gap-2">
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-green-600" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
-                  {activeRole.title}
-                </h3>
-                <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-600">
-                  {activeRole.helps.join(" • ")}
-                </p>
-              </div>
-
-              {activeRole.cta ? (
-                <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                  <Link
-                    href={activeRole.cta.href}
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-green-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-700"
-                  >
-                    {activeRole.cta.label}
-                  </Link>
-                </motion.div>
-              ) : null}
+              ))}
             </div>
-
-            <div className="mt-6 grid gap-4 lg:grid-cols-3">
-              <InfoPanel
-                title="How ScrapCo helps"
-                accent="sky"
-                bullets={activeRole.helps}
-              />
-              <InfoPanel
-                title="Why they should join ScrapCo"
-                accent="green"
-                bullets={activeRole.whyJoin}
-              />
-              <InfoPanel
-                title="What benefits they get"
-                accent="sky"
-                bullets={activeRole.benefits}
-              />
-            </div>
-
-            {activeRole.extra ? (
-              <div className="mt-6 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
-                <div className="text-sm font-semibold text-slate-900">{activeRole.extra.heading}</div>
-                <ul className="mt-2 space-y-2 text-sm text-slate-700">
-                  {activeRole.extra.items.map((item) => (
-                    <li key={item} className="flex gap-2">
-                      <span className="mt-1 h-2 w-2 rounded-full bg-sky-400" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {activeRole.cta ? (
+              <Link
+                href={activeRole.cta.href}
+                className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-green-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-700"
+              >
+                {activeRole.cta.label}
+              </Link>
             ) : null}
           </motion.div>
         </AnimatePresence>
@@ -340,31 +316,5 @@ function JourneyCard({
       <div className="mt-4 text-sm font-semibold text-slate-900">{role.stepLabel}</div>
       <div className="mt-1 text-sm text-slate-600">{role.short}</div>
     </motion.button>
-  );
-}
-
-function InfoPanel({
-  title,
-  accent,
-  bullets,
-}: {
-  title: string;
-  accent: "sky" | "green";
-  bullets: string[];
-}) {
-  const dotClass = accent === "green" ? "bg-green-600" : "bg-sky-400";
-  const titleClass = accent === "green" ? "text-green-700" : "text-sky-700";
-  return (
-    <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
-      <div className={"text-sm font-semibold " + titleClass}>{title}</div>
-      <ul className="mt-3 space-y-2 text-sm text-slate-700">
-        {bullets.map((b) => (
-          <li key={b} className="flex gap-2">
-            <span className={"mt-1.5 h-2 w-2 rounded-full " + dotClass} />
-            <span>{b}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

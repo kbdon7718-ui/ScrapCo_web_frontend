@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+import { Check, MapPin, X } from "lucide-react";
 
 import { getSupabaseBrowserClient } from "@/lib/supabaseBrowserClient";
 
@@ -25,6 +26,12 @@ const FALLBACK_SCRAP_TYPES: ScrapTypeOption[] = [
   { id: "mixed", name: "Mixed" },
 ];
 
+const TIME_SLOTS = [
+  { value: "Morning", hint: "9 AM – 12 PM" },
+  { value: "Afternoon", hint: "12 PM – 4 PM" },
+  { value: "Evening", hint: "4 PM – 7 PM" },
+];
+
 function getApiBaseUrl() {
   const url = process.env.NEXT_PUBLIC_API_BASE ?? process.env.NEXT_PUBLIC_API_URL;
   if (!url) throw new Error("Missing NEXT_PUBLIC_API_BASE");
@@ -33,6 +40,10 @@ function getApiBaseUrl() {
 
 function round2(n: number) {
   return Math.round(n * 100) / 100;
+}
+
+function capitalize(s: string) {
+  return s.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 async function readJsonSafely(res: Response) {
@@ -45,9 +56,8 @@ async function readJsonSafely(res: Response) {
   }
 }
 
-function isFiniteNumber(v: unknown): v is number {
-  return typeof v === "number" && Number.isFinite(v);
-}
+const inputBase =
+  "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30";
 
 export default function RequestPickupForm({
   accessToken,
@@ -71,13 +81,13 @@ export default function RequestPickupForm({
   const [scrapTypes, setScrapTypes] = useState<ScrapTypeOption[]>([]);
   const [scrapTypesLoading, setScrapTypesLoading] = useState(true);
 
-  const [selectedTypeIds, setSelectedTypeIds] = useState<string[]>([]);
-  const [totalWeightKg, setTotalWeightKg] = useState<string>("");
+  // Selected items in the order the user picked them, each with its own weight (kg).
+  const [items, setItems] = useState<Array<{ id: string; weight: string }>>([]);
   const [address, setAddress] = useState<string>("");
   const [timeSlot, setTimeSlot] = useState<string>("");
 
-  const [lat, setLat] = useState<string>("");
-  const [lon, setLon] = useState<string>("");
+  const [lat, setLat] = useState<number | undefined>(undefined);
+  const [lon, setLon] = useState<number | undefined>(undefined);
   const [geoStatus, setGeoStatus] = useState<"idle" | "loading" | "denied" | "ready">("idle");
 
   const [submitting, setSubmitting] = useState(false);
@@ -87,7 +97,6 @@ export default function RequestPickupForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    // If parent passes a token, treat as authoritative.
     if (accessToken && String(accessToken).trim()) {
       setSessionAccessToken(String(accessToken).trim());
       return;
@@ -100,19 +109,16 @@ export default function RequestPickupForm({
       try {
         const supabase = getSupabaseBrowserClient();
         const { data } = await supabase.auth.getSession();
-        const token = data.session?.access_token ?? "";
-        const email = data.session?.user?.email ?? "";
         if (!cancelled) {
-          setSessionAccessToken(token);
-          setSessionEmail(email);
+          setSessionAccessToken(data.session?.access_token ?? "");
+          setSessionEmail(data.session?.user?.email ?? "");
         }
-
         unsub = supabase.auth.onAuthStateChange((_event, session) => {
           setSessionAccessToken(session?.access_token ?? "");
           setSessionEmail(session?.user?.email ?? "");
         });
       } catch {
-        // If Supabase env vars aren't configured yet, login UI will show an error on submit.
+        // Supabase not configured; login shows an error on submit.
       }
     }
 
@@ -143,12 +149,10 @@ export default function RequestPickupForm({
           | null;
 
         const fromApi = (data?.types || [])
-          .map((t) => ({ id: String(t.id ?? "").trim(), name: String(t.name ?? "").trim() }))
+          .map((t) => ({ id: String(t.id ?? "").trim(), name: capitalize(String(t.name ?? "").trim()) }))
           .filter((t) => t.id && t.name);
 
-        if (!cancelled) {
-          setScrapTypes(fromApi.length ? fromApi : FALLBACK_SCRAP_TYPES);
-        }
+        if (!cancelled) setScrapTypes(fromApi.length ? fromApi : FALLBACK_SCRAP_TYPES);
       } catch {
         if (!cancelled) setScrapTypes(FALLBACK_SCRAP_TYPES);
       } finally {
@@ -162,88 +166,52 @@ export default function RequestPickupForm({
     };
   }, []);
 
-  const selectedCount = selectedTypeIds.length;
+  const typeOptions = scrapTypesLoading ? FALLBACK_SCRAP_TYPES : scrapTypes;
+  const nameById = useMemo(() => new Map(typeOptions.map((t) => [t.id, t.name] as const)), [typeOptions]);
 
-  const parsedWeight = useMemo(() => {
-    const n = Number(totalWeightKg);
-    return Number.isFinite(n) ? n : NaN;
-  }, [totalWeightKg]);
-
-  const parsedLat = useMemo(() => {
-    if (!String(lat).trim()) return undefined;
-    const n = Number(lat);
-    return Number.isFinite(n) ? n : NaN;
-  }, [lat]);
-
-  const parsedLon = useMemo(() => {
-    if (!String(lon).trim()) return undefined;
-    const n = Number(lon);
-    return Number.isFinite(n) ? n : NaN;
-  }, [lon]);
-
-  const estimatedPerType = useMemo(() => {
-    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) return NaN;
-    if (selectedCount <= 0) return NaN;
-    return round2(parsedWeight / selectedCount);
-  }, [parsedWeight, selectedCount]);
+  const totalWeight = useMemo(
+    () =>
+      round2(
+        items.reduce((acc, it) => {
+          const n = Number(it.weight);
+          return acc + (Number.isFinite(n) && n > 0 ? n : 0);
+        }, 0),
+      ),
+    [items],
+  );
 
   function toggleType(id: string) {
-    setSelectedTypeIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      return [...prev, id];
-    });
+    setItems((prev) => (prev.some((x) => x.id === id) ? prev.filter((x) => x.id !== id) : [...prev, { id, weight: "" }]));
+  }
+
+  function setItemWeight(id: string, weight: string) {
+    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, weight } : x)));
   }
 
   function validate(): PickupApiBody | null {
-    return validateWithOptions({ requireToken: true });
-  }
-
-  function validateWithOptions({ requireToken }: { requireToken: boolean }): PickupApiBody | null {
     const nextErrors: Record<string, string> = {};
 
-    if (selectedCount <= 0) {
-      nextErrors.items = "Select at least one scrap type.";
+    if (items.length === 0) {
+      nextErrors.items = "Select at least one item.";
+    } else {
+      for (const it of items) {
+        const n = Number(it.weight);
+        if (!Number.isFinite(n) || n <= 0) nextErrors[`w_${it.id}`] = "Enter weight";
+      }
     }
-
-    if (!Number.isFinite(parsedWeight) || parsedWeight <= 0) {
-      nextErrors.weight = "Enter a valid weight greater than 0.";
-    }
-
-    if (!String(address).trim()) {
-      nextErrors.address = "Pickup address is required.";
-    }
-
-    if (!String(timeSlot).trim()) {
-      nextErrors.timeSlot = "Please choose a time slot.";
-    }
-
-    if (parsedLat !== undefined && !isFiniteNumber(parsedLat)) {
-      nextErrors.latitude = "Latitude must be a number.";
-    }
-    if (parsedLon !== undefined && !isFiniteNumber(parsedLon)) {
-      nextErrors.longitude = "Longitude must be a number.";
-    }
+    if (!address.trim()) nextErrors.address = "Address is required.";
+    if (!timeSlot.trim()) nextErrors.timeSlot = "Choose a time slot.";
 
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length) return null;
 
-    if (requireToken) {
-      const token = sessionAccessToken || (accessToken ? String(accessToken).trim() : "");
-      if (!token) return null;
-    }
-
-    const qty = round2(parsedWeight / selectedCount);
-    const items = selectedTypeIds.map((id) => ({ scrapTypeId: id, estimatedQuantity: qty }));
-
-    const body: PickupApiBody = {
-      address: String(address).trim(),
-      timeSlot: String(timeSlot).trim(),
-      items,
-      ...(parsedLat !== undefined ? { latitude: parsedLat } : {}),
-      ...(parsedLon !== undefined ? { longitude: parsedLon } : {}),
+    return {
+      address: address.trim(),
+      timeSlot: timeSlot.trim(),
+      items: items.map((it) => ({ scrapTypeId: it.id, estimatedQuantity: round2(Number(it.weight)) })),
+      ...(lat !== undefined ? { latitude: lat } : {}),
+      ...(lon !== undefined ? { longitude: lon } : {}),
     };
-
-    return body;
   }
 
   async function submitPickupRequest(body: PickupApiBody, token: string) {
@@ -275,12 +243,11 @@ export default function RequestPickupForm({
       }
 
       setSuccessPickupId((data as ApiSuccess).pickupId);
-      setSelectedTypeIds([]);
-      setTotalWeightKg("");
+      setItems([]);
       setAddress("");
       setTimeSlot("");
-      setLat("");
-      setLon("");
+      setLat(undefined);
+      setLon(undefined);
       setGeoStatus("idle");
       setFieldErrors({});
     } catch (err) {
@@ -291,8 +258,6 @@ export default function RequestPickupForm({
   }
 
   useEffect(() => {
-    let cancelled = false;
-
     async function maybeAutoSubmit() {
       if (submitting) return;
       if (!pendingBody || !pendingAutoSubmit) return;
@@ -303,25 +268,19 @@ export default function RequestPickupForm({
       setPendingAutoSubmit(false);
       setPendingBody(null);
       setAuthGateOpen(false);
-
-      // If component unmounts mid-flight, just skip state updates.
-      if (cancelled) return;
+      setSubmitError("");
 
       await submitPickupRequest(pendingBody, token);
     }
 
     maybeAutoSubmit();
-    return () => {
-      cancelled = true;
-    };
   }, [accessToken, pendingAutoSubmit, pendingBody, sessionAccessToken, submitting]);
 
   async function signInWithEmailPassword() {
     setAuthError("");
     setSuccessPickupId("");
-    setSubmitError("");
 
-    if (!String(authEmail).trim() || !String(authPassword).trim()) {
+    if (!authEmail.trim() || !authPassword.trim()) {
       setAuthError("Email and password are required.");
       return;
     }
@@ -330,8 +289,8 @@ export default function RequestPickupForm({
     try {
       const supabase = getSupabaseBrowserClient();
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: String(authEmail).trim(),
-        password: String(authPassword),
+        email: authEmail.trim(),
+        password: authPassword,
       });
       if (error) {
         setAuthError(error.message || "Could not sign in.");
@@ -350,9 +309,8 @@ export default function RequestPickupForm({
   async function signUpWithEmailPassword() {
     setAuthError("");
     setSuccessPickupId("");
-    setSubmitError("");
 
-    if (!String(authEmail).trim() || !String(authPassword).trim()) {
+    if (!authEmail.trim() || !authPassword.trim()) {
       setAuthError("Email and password are required.");
       return;
     }
@@ -360,28 +318,20 @@ export default function RequestPickupForm({
     setAuthStatus("loading");
     try {
       const supabase = getSupabaseBrowserClient();
-      const email = String(authEmail).trim();
-      const password = String(authPassword);
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-      });
+      const email = authEmail.trim();
+      const password = authPassword;
+      const { data, error } = await supabase.auth.signUp({ email, password });
       if (error) {
         setAuthError(error.message || "Could not create account.");
         return;
       }
 
-      // If email confirmations are enabled, session may be null until confirmed.
       setSessionAccessToken(data.session?.access_token ?? "");
       setSessionEmail(data.user?.email ?? "");
       setAuthPassword("");
 
-      // If email confirmations are enabled, try a sign-in anyway (some setups still allow immediate login).
       if (!data.session) {
-        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({ email, password });
         if (loginError) {
           setAuthError("Account created. Please confirm your email, then sign in.");
           return;
@@ -396,28 +346,19 @@ export default function RequestPickupForm({
     }
   }
 
-  async function useGeolocation() {
-    setSubmitError("");
-    setSuccessPickupId("");
-
+  function useGeolocation() {
     if (!("geolocation" in navigator)) {
       setGeoStatus("denied");
-      setSubmitError("Geolocation is not supported in this browser.");
       return;
     }
-
     setGeoStatus("loading");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const nextLat = pos.coords.latitude;
-        const nextLon = pos.coords.longitude;
-        setLat(String(nextLat));
-        setLon(String(nextLon));
+        setLat(pos.coords.latitude);
+        setLon(pos.coords.longitude);
         setGeoStatus("ready");
       },
-      () => {
-        setGeoStatus("denied");
-      },
+      () => setGeoStatus("denied"),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
   }
@@ -427,7 +368,7 @@ export default function RequestPickupForm({
     setSubmitError("");
     setSuccessPickupId("");
 
-    const body = validateWithOptions({ requireToken: false });
+    const body = validate();
     if (!body) return;
 
     const token = sessionAccessToken || (accessToken ? String(accessToken).trim() : "");
@@ -436,7 +377,6 @@ export default function RequestPickupForm({
       setPendingAutoSubmit(true);
       setAuthGateOpen(true);
       setAuthMode("signin");
-      setSubmitError("Please sign in (or create an account) to submit your pickup request.");
       return;
     }
 
@@ -448,262 +388,242 @@ export default function RequestPickupForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-3xl bg-white/70 p-8 shadow-sm ring-1 ring-slate-200/60 backdrop-blur"
+      className="rounded-3xl bg-white/70 p-5 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:p-8"
       aria-describedby={submitError ? `${formId}-submit-error` : undefined}
     >
-      {isLoggedIn ? (
+      {isLoggedIn && sessionEmail ? (
         <div className="mb-6 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
-          Logged in{sessionEmail ? ` as ${sessionEmail}` : ""}.
+          Logged in as {sessionEmail}
         </div>
       ) : null}
 
-      {!isLoggedIn && authGateOpen ? (
-        <div className="mb-6 rounded-3xl bg-slate-50 p-6 ring-1 ring-slate-200/60">
+      {/* Items */}
+      <fieldset>
+        <legend className="text-sm font-semibold text-slate-900">Scrap items</legend><p className="mt-1 text-xs text-slate-500">Select items and enter approx. weight for each.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {typeOptions.map((t) => {
+            const checked = items.some((x) => x.id === t.id);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => toggleType(t.id)}
+                aria-pressed={checked}
+                className={
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 transition " +
+                  (checked
+                    ? "bg-green-600 text-white ring-green-600"
+                    : "bg-white text-slate-700 ring-slate-200 hover:ring-slate-300")
+                }
+              >
+                {checked ? <Check className="h-4 w-4" /> : null}
+                {t.name}
+              </button>
+            );
+          })}
+        </div>
+        {fieldErrors.items ? <p className="mt-2 text-sm text-red-700">{fieldErrors.items}</p> : null}
+
+        {items.length ? (
+          <div className="mt-4 space-y-2">
+            {items.map((it) => {
+              const err = fieldErrors[`w_${it.id}`];
+              return (
+                <div
+                  key={it.id}
+                  className={
+                    "flex items-center gap-3 rounded-xl bg-white px-3 py-2 ring-1 " +
+                    (err ? "ring-red-200" : "ring-slate-200")
+                  }
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">
+                    {nameById.get(it.id) ?? it.id}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      inputMode="decimal"
+                      value={it.weight}
+                      onChange={(e) => setItemWeight(it.id, e.target.value)}
+                      placeholder="0"
+                      aria-label={`Weight of ${nameById.get(it.id) ?? it.id} in kg`}
+                      aria-invalid={err ? true : undefined}
+                      className="h-9 w-20 rounded-lg bg-slate-50 px-2 text-right text-sm ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-green-500/30"
+                    />
+                    <span className="text-sm text-slate-500">kg</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleType(it.id)}
+                    aria-label={`Remove ${nameById.get(it.id) ?? it.id}`}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              );
+            })}
+            <div className="flex justify-between px-1 pt-1 text-sm">
+              <span className="text-slate-500">Approx. total</span>
+              <span className="font-semibold text-slate-900">{totalWeight} kg</span>
+            </div>
+          </div>
+        ) : null}
+      </fieldset>
+
+      {/* Time slot */}
+      <fieldset className="mt-8">
+        <legend className="text-sm font-semibold text-slate-900">Time slot</legend>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {TIME_SLOTS.map((s) => {
+            const active = timeSlot === s.value;
+            return (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setTimeSlot(s.value)}
+                aria-pressed={active}
+                className={
+                  "rounded-xl px-2 py-3 text-center ring-1 transition " +
+                  (active ? "bg-green-50 ring-green-500" : "bg-white ring-slate-200 hover:ring-slate-300")
+                }
+              >
+                <div className="text-sm font-semibold text-slate-900">{s.value}</div>
+                <div className="mt-0.5 text-xs text-slate-500">{s.hint}</div>
+              </button>
+            );
+          })}
+        </div>
+        {fieldErrors.timeSlot ? <p className="mt-2 text-sm text-red-700">{fieldErrors.timeSlot}</p> : null}
+      </fieldset>
+
+      {/* Address + current location */}
+      <div className="mt-8 grid gap-4 md:grid-cols-[1fr_240px]">
+        <div>
+          <label htmlFor={`${formId}-address`} className="text-sm font-semibold text-slate-900">
+            Pickup address
+          </label>
+          <textarea
+            id={`${formId}-address`}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            className={
+              "mt-2 min-h-[120px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
+              (fieldErrors.address ? "ring-red-200" : "ring-slate-200/70")
+            }
+            placeholder="House no., street, area, city"
+            aria-invalid={fieldErrors.address ? true : undefined}
+          />
+          {fieldErrors.address ? <p className="mt-1 text-sm text-red-700">{fieldErrors.address}</p> : null}
+        </div>
+
+        <div>
           <div className="text-sm font-semibold text-slate-900">
-            {authMode === "signin" ? "Sign in to continue" : "Create account to continue"}
+            Current location <span className="font-normal text-slate-500">(optional)</span>
           </div>
-          <p className="mt-1 text-xs text-slate-600">
-            Your pickup request will be submitted right after you sign in.
-          </p>
+          <div
+            className={
+              "mt-2 flex min-h-[120px] flex-col justify-between gap-3 rounded-xl p-3 ring-1 " +
+              (geoStatus === "ready" ? "bg-green-50 ring-green-200" : "bg-white ring-slate-200/70")
+            }
+          >
+            <div className="flex items-start gap-2 text-sm">
+              <MapPin className={"mt-0.5 h-4 w-4 shrink-0 " + (geoStatus === "ready" ? "text-green-600" : "text-slate-400")} />
+              {geoStatus === "ready" && lat !== undefined && lon !== undefined ? (
+                <div>
+                  <div className="font-medium text-green-800">Location added</div>
+                  <div className="mt-0.5 font-mono text-xs text-green-700">
+                    {lat.toFixed(5)}, {lon.toFixed(5)}
+                  </div>
+                </div>
+              ) : geoStatus === "denied" ? (
+                <span className="text-slate-600">Location access was blocked. Your address is enough.</span>
+              ) : (
+                <span className="text-slate-600">Helps our partner find you faster.</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={useGeolocation}
+              disabled={geoStatus === "loading"}
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-green-700 ring-1 ring-green-200 transition hover:bg-green-50 disabled:opacity-60"
+            >
+              <MapPin className="h-4 w-4" />
+              {geoStatus === "loading"
+                ? "Getting location…"
+                : geoStatus === "ready"
+                  ? "Update location"
+                  : "Use current location"}
+            </button>
+          </div>
+        </div>
+      </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <Field label="Email" error={undefined} inputId={`${formId}-auth-email`}>
-              <input
-                id={`${formId}-auth-email`}
-                type="email"
-                autoComplete="email"
-                value={authEmail}
-                onChange={(e) => setAuthEmail(e.target.value)}
-                className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
-                placeholder="you@example.com"
-              />
-            </Field>
+      {/* Sign-in step (only when needed) */}
+      {!isLoggedIn && authGateOpen ? (
+        <div className="mt-8 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
+          <div className="text-sm font-semibold text-slate-900">
+            {authMode === "signin" ? "Sign in to confirm your pickup" : "Create an account to confirm your pickup"}
+          </div>
+          <p className="mt-1 text-xs text-slate-600">Your request is sent as soon as you sign in.</p>
 
-            <Field label="Password" error={undefined} inputId={`${formId}-auth-password`}>
-              <input
-                id={`${formId}-auth-password`}
-                type="password"
-                autoComplete={authMode === "signin" ? "current-password" : "new-password"}
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
-                placeholder="Your password"
-              />
-            </Field>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <input
+              type="email"
+              autoComplete="email"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+              className={inputBase + " ring-slate-200/70"}
+              placeholder="Email"
+              aria-label="Email"
+            />
+            <input
+              type="password"
+              autoComplete={authMode === "signin" ? "current-password" : "new-password"}
+              value={authPassword}
+              onChange={(e) => setAuthPassword(e.target.value)}
+              className={inputBase + " ring-slate-200/70"}
+              placeholder="Password"
+              aria-label="Password"
+            />
           </div>
 
-          <div className="mt-4 flex flex-col gap-2 md:flex-row md:items-center">
-            {authMode === "signin" ? (
-              <button
-                type="button"
-                onClick={signInWithEmailPassword}
-                disabled={authStatus === "loading"}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
-              >
-                {authStatus === "loading" ? "Signing in…" : "Sign in"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={signUpWithEmailPassword}
-                disabled={authStatus === "loading"}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
-              >
-                {authStatus === "loading" ? "Creating…" : "Create account"}
-              </button>
-            )}
-
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={authMode === "signin" ? signInWithEmailPassword : signUpWithEmailPassword}
+              disabled={authStatus === "loading"}
+              className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            >
+              {authStatus === "loading"
+                ? "Please wait…"
+                : authMode === "signin"
+                  ? "Sign in & submit"
+                  : "Create account & submit"}
+            </button>
             <button
               type="button"
               onClick={() => setAuthMode((m) => (m === "signin" ? "signup" : "signin"))}
               disabled={authStatus === "loading"}
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200/70 transition-all duration-300 ease-out hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 md:w-auto"
+              className="text-sm font-semibold text-slate-700 hover:text-slate-900"
             >
-              {authMode === "signin" ? "Create account" : "I already have an account"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setAuthGateOpen(false);
-                setPendingAutoSubmit(false);
-              }}
-              disabled={authStatus === "loading"}
-              className="inline-flex h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold text-slate-600 hover:text-slate-800 disabled:opacity-60 md:ml-auto"
-            >
-              Cancel
+              {authMode === "signin" ? "New here? Create account" : "Have an account? Sign in"}
             </button>
           </div>
 
           {authError ? (
-            <div role="alert" className="mt-3 rounded-xl bg-white px-4 py-3 text-sm text-slate-800 ring-1 ring-slate-200/70">
+            <div role="alert" className="mt-3 rounded-xl bg-white px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">
               {authError}
             </div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <fieldset className="md:col-span-2">
-          <legend className="mb-2 text-xs font-semibold text-slate-700">Scrap types (select at least 1)</legend>
-          <div className="grid gap-2 md:grid-cols-3">
-            {(scrapTypesLoading ? FALLBACK_SCRAP_TYPES : scrapTypes).map((t) => {
-              const checked = selectedTypeIds.includes(t.id);
-              return (
-                <label
-                  key={t.id}
-                  className={
-                    "flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 transition-all duration-300 ease-out " +
-                    (checked
-                      ? "ring-emerald-200 bg-emerald-50/60"
-                      : "ring-slate-200/70 hover:ring-slate-300")
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleType(t.id)}
-                    className="h-4 w-4"
-                    disabled={!isLoggedIn && authStatus === "loading"}
-                  />
-                  <span className="text-slate-900">{t.name}</span>
-                </label>
-              );
-            })}
-          </div>
-          {fieldErrors.items ? (
-            <p id={`${formId}-items-error`} className="mt-2 text-sm text-red-700">
-              {fieldErrors.items}
-            </p>
-          ) : null}
-        </fieldset>
-
-        <Field label="Approx weight (kg)" error={fieldErrors.weight} inputId={`${formId}-weight`}>
-          <input
-            id={`${formId}-weight`}
-            inputMode="decimal"
-            value={totalWeightKg}
-            onChange={(e) => setTotalWeightKg(e.target.value)}
-            className={
-              "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
-              (fieldErrors.weight ? "ring-red-200" : "ring-slate-200/70")
-            }
-            placeholder="e.g. 10"
-            aria-invalid={fieldErrors.weight ? true : undefined}
-          />
-        </Field>
-
-        <Field label="Time slot" error={fieldErrors.timeSlot} inputId={`${formId}-timeSlot`}>
-          <select
-            id={`${formId}-timeSlot`}
-            value={timeSlot}
-            onChange={(e) => setTimeSlot(e.target.value)}
-            className={
-              "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
-              (fieldErrors.timeSlot ? "ring-red-200" : "ring-slate-200/70")
-            }
-            aria-invalid={fieldErrors.timeSlot ? true : undefined}
-          >
-            <option value="">Select…</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-          </select>
-        </Field>
-
-        <div className="md:col-span-2">
-          <Field label="Pickup address" error={fieldErrors.address} inputId={`${formId}-address`}>
-            <textarea
-              id={`${formId}-address`}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className={
-                "min-h-[96px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
-                (fieldErrors.address ? "ring-red-200" : "ring-slate-200/70")
-              }
-              placeholder="House/Flat, Street, Area, City"
-              aria-invalid={fieldErrors.address ? true : undefined}
-            />
-          </Field>
-        </div>
-
-        <div className="md:col-span-2">
-          <div className="flex flex-col gap-3 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
-            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div>
-                <div className="text-sm font-semibold text-slate-900">Pickup location</div>
-                <div className="text-xs text-slate-600">
-                  Use geolocation or enter coordinates manually (optional).
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={useGeolocation}
-                disabled={geoStatus === "loading"}
-                className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-4 text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200/70 transition-all duration-300 ease-out hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {geoStatus === "loading" ? "Locating…" : "Use my current location"}
-              </button>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-2">
-              <Field label="Latitude (optional)" error={fieldErrors.latitude} inputId={`${formId}-lat`}>
-                <input
-                  id={`${formId}-lat`}
-                  inputMode="decimal"
-                  value={lat}
-                  onChange={(e) => setLat(e.target.value)}
-                  className={
-                    "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
-                    (fieldErrors.latitude ? "ring-red-200" : "ring-slate-200/70")
-                  }
-                  placeholder="e.g. 24.8607"
-                  aria-invalid={fieldErrors.latitude ? true : undefined}
-                />
-              </Field>
-
-              <Field label="Longitude (optional)" error={fieldErrors.longitude} inputId={`${formId}-lon`}>
-                <input
-                  id={`${formId}-lon`}
-                  inputMode="decimal"
-                  value={lon}
-                  onChange={(e) => setLon(e.target.value)}
-                  className={
-                    "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
-                    (fieldErrors.longitude ? "ring-red-200" : "ring-slate-200/70")
-                  }
-                  placeholder="e.g. 67.0011"
-                  aria-invalid={fieldErrors.longitude ? true : undefined}
-                />
-              </Field>
-            </div>
-
-            {geoStatus === "denied" ? (
-              <p className="text-xs text-slate-600">Geolocation was denied — you can still type coordinates manually.</p>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-6 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
-        <div className="text-xs font-semibold text-slate-700">Preview</div>
-        <div className="mt-1 text-sm text-slate-900">
-          {selectedCount > 0 && Number.isFinite(estimatedPerType) ? (
-            <span>
-              {selectedCount} type{selectedCount === 1 ? "" : "s"} selected • Estimated quantity per type: {estimatedPerType} kg
-            </span>
-          ) : (
-            <span>Select scrap types and enter weight.</span>
-          )}
-        </div>
-      </div>
-
       <button
         type="submit"
         disabled={submitting}
-        className="mt-8 inline-flex h-12 w-full items-center justify-center rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-8 inline-flex h-12 w-full items-center justify-center rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "Submitting…" : "Submit pickup request"}
+        {submitting ? "Booking…" : "Book pickup"}
       </button>
 
       {submitError ? (
@@ -717,42 +637,13 @@ export default function RequestPickupForm({
       ) : null}
 
       {successPickupId ? (
-        <div
-          role="status"
-          className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700 ring-1 ring-green-100"
-        >
-          <div className="font-semibold">Our team will contact you soon to confirm pickup.</div>
+        <div role="status" className="mt-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700 ring-1 ring-green-100">
+          <div className="font-semibold">Pickup booked. We will call you shortly to confirm.</div>
           <div className="mt-1 text-xs text-green-800">
             Pickup ID: <span className="font-mono">{successPickupId}</span>
           </div>
         </div>
       ) : null}
     </form>
-  );
-}
-
-function Field({
-  label,
-  error,
-  inputId,
-  children,
-}: {
-  label: string;
-  error?: string;
-  inputId: string;
-  children: React.ReactNode;
-}) {
-  const describedBy = error ? `${inputId}-error` : undefined;
-
-  return (
-    <label className="block" htmlFor={inputId}>
-      <div className="mb-1 text-xs font-semibold text-slate-700">{label}</div>
-      <div aria-describedby={describedBy}>{children}</div>
-      {error ? (
-        <p id={`${inputId}-error`} className="mt-1 text-sm text-red-700">
-          {error}
-        </p>
-      ) : null}
-    </label>
   );
 }

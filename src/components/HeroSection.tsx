@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -108,26 +108,19 @@ export default function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Scrap pickup platform
-          </div>
-
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            Verified pickup partners
+            Narnaul · Singhana · Gorakhpur
           </div>
 
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-            Now Live in Selected Areas
+            Sell your scrap from home
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600 md:text-base">
-            We are currently serving selected locations. Submit your pickup request and our team will confirm shortly.
+            Book a free doorstep pickup in under a minute. A verified ScrapCo partner comes to your
+          home or shop, weighs your scrap on a digital scale and pays you on the spot.
           </p>
-
-          <div className="mt-3 text-xs font-semibold text-slate-500">
-            Manual confirmation within a few hours.
-          </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
@@ -148,26 +141,11 @@ export default function HeroSection() {
             </motion.div>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <div className="flex -space-x-2">
-              {["bg-sky-200", "bg-emerald-200", "bg-slate-200"].map((c, i) => (
-                <span
-                  key={i}
-                  className={`inline-flex h-9 w-9 items-center justify-center rounded-full ring-2 ring-white ${c}`}
-                />
-              ))}
-            </div>
-            <div className="text-sm">
-              <div className="font-semibold text-slate-900">4.9/5 rating</div>
-              <div className="text-slate-600">from local households</div>
-            </div>
-          </div>
-
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
             {[
-              { title: "Transparent process", desc: "Clear confirmation", icon: CheckCircle2 },
-              { title: "Manual confirmation", desc: "Within a few hours", icon: Clock },
-              { title: "Verified pickup partners", desc: "Trusted network", icon: ShieldCheck },
+              { title: "Fair rates", desc: "Digital weighing", icon: CheckCircle2 },
+              { title: "Quick confirm", desc: "Within a few hours", icon: Clock },
+              { title: "Cash or UPI", desc: "Paid at pickup", icon: ShieldCheck },
             ].map((item) => (
               <div
                 key={item.title}
@@ -207,10 +185,8 @@ export default function HeroSection() {
               onMouseLeave={shine.onLeave}
               className="shine relative overflow-hidden rounded-3xl bg-white/70 p-6 shadow-md ring-1 ring-slate-200/60 backdrop-blur-xl"
             >
-              <HeroFlatIllustration />
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-xs font-semibold text-sky-700">Live Price List</div>
                   <div className="mt-1 text-xl font-semibold text-slate-900">
                     Today’s live rates
                   </div>
@@ -249,23 +225,7 @@ export default function HeroSection() {
                   {showAllRates ? "Show less" : "More rates"}
                 </button>
 
-                {showAllRates ? (
-                  <div className="mt-3 max-h-64 overflow-auto rounded-2xl bg-white/70 p-2 ring-1 ring-slate-200/70">
-                    <div className="grid gap-2">
-                      {[...allRateRows]
-                        .sort((a, b) => a.label.localeCompare(b.label))
-                        .map((r, idx) => (
-                          <div
-                            key={`${r.label}-${idx}`}
-                            className="flex items-center justify-between rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200"
-                          >
-                            <div className="text-sm font-semibold text-slate-900">{r.label}</div>
-                            <div className="text-sm font-semibold text-slate-900">{r.price} /kg</div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                ) : null}
+
               </div>
             ) : null}
 
@@ -279,7 +239,7 @@ export default function HeroSection() {
                 </Link>
               </motion.div>
               <div className="mt-3 text-xs text-slate-500">
-                Final price depends on on-site weight & quality.
+                Final price is set after weighing.
               </div>
             </div>
             </div>
@@ -287,39 +247,6 @@ export default function HeroSection() {
         </motion.div>
       </div>
     </section>
-  );
-}
-
-function HeroFlatIllustration() {
-  // Decorative vector illustration, uses existing palette (sky/emerald/slate).
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute -right-8 -top-8 h-48 w-48 opacity-60"
-      viewBox="0 0 200 200"
-      fill="none"
-    >
-      <path
-        d="M38 92c0-38 30-68 68-68s68 30 68 68-30 68-68 68-68-30-68-68Z"
-        className="fill-sky-100"
-      />
-      <path
-        d="M62 92c0-25 19-44 44-44s44 19 44 44-19 44-44 44-44-19-44-44Z"
-        className="fill-white"
-      />
-      <path
-        d="M118 60c18 7 30 24 30 44 0 20-12 37-30 44"
-        className="stroke-emerald-400"
-        strokeWidth="10"
-        strokeLinecap="round"
-      />
-      <path
-        d="M88 148c-18-7-30-24-30-44 0-20 12-37 30-44"
-        className="stroke-sky-400"
-        strokeWidth="10"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }
 
@@ -342,7 +269,6 @@ function PriceRow({
         </span>
         <div>
           <div className="text-sm font-semibold text-slate-900">{label}</div>
-          <div className="text-xs text-slate-500">Doorstep pickup</div>
         </div>
       </div>
       <div className="text-right">
