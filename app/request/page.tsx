@@ -36,12 +36,13 @@ export default function RequestPage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
       />
-      <h1 className="text-2xl font-semibold text-slate-900">Book a Pickup</h1>
+      <div className="sc-eyebrow">Free doorstep pickup</div>
+      <h1 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">Book a Pickup</h1>
       <p className="mt-2 text-sm text-slate-600">
         Narnaul, Singhana and Gorakhpur. Free pickup, payment on the spot.
       </p>
@@ -49,11 +50,11 @@ export default function RequestPage() {
         <RequestPickupForm />
       </div>
 
-      <div className="mt-8 rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
-        <div className="text-sm font-semibold text-slate-900">What happens after you book</div>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-slate-700">
+      <div className="mt-8 rounded-3xl bg-brand-950 p-6 text-white">
+        <div className="font-display text-base font-bold">What happens after you book</div>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-white/80">
           <li>We send your request to the nearest verified partner right away.</li>
-          <li>The partner accepts and calls you, then comes in your chosen time slot. Follow each step on <a href="/my-pickups" className="font-semibold text-green-700 hover:underline">My Pickups</a>.</li>
+          <li>The partner accepts and calls you, then comes in your chosen time slot. Follow each step on <a href="/my-pickups" className="font-semibold text-lime-accent hover:underline">My Pickups</a>.</li>
           <li>Scrap is weighed in front of you and you get paid in cash or UPI.</li>
         </ol>
       </div>

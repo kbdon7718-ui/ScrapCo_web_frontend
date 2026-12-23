@@ -5,7 +5,7 @@ import { useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabaseBrowserClient";
 
 const inputBase =
-  "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30";
+  "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30";
 
 function friendlyError(message: string) {
   if (/invalid login credentials/i.test(message)) return "Wrong email or password. Please try again.";
@@ -159,7 +159,7 @@ export default function CustomerSignIn({
         </div>
       ) : null}
       {notice ? (
-        <div role="status" className="mt-3 rounded-xl bg-white px-4 py-3 text-sm text-green-800 ring-1 ring-green-100">
+        <div role="status" className="mt-3 rounded-xl bg-white px-4 py-3 text-sm text-brand-800 ring-1 ring-brand-100">
           {notice}
         </div>
       ) : null}

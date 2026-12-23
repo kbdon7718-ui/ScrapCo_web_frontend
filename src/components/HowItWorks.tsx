@@ -86,7 +86,7 @@ export default function HowItWorks() {
           "Earnings visibility and settlement clarity",
           "Support and credibility through a trusted brand",
         ],
-        cta: { label: "Become a Vendor", href: "/contact" },
+        cta: { label: "Become a Vendor", href: "/partner-portal" },
       },
       {
         key: "store",
@@ -164,19 +164,13 @@ export default function HowItWorks() {
     <section>
       <div className="flex items-end justify-between gap-6">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            How it works
-          </div>
-          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
-            From request to recycling
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-            Tap a step to see what happens.
-          </p>
+          <div className="sc-eyebrow">How it works</div>
+          <h2 className="sc-h2">From request to recycling</h2>
+          <p className="sc-lead">Tap a step to see what happens.</p>
         </div>
 
         <div className="hidden md:block">
-          <div className="relative h-20 w-44 overflow-hidden rounded-2xl bg-white/70 shadow-sm ring-1 ring-slate-200/60 backdrop-blur">
+          <div className="relative h-20 w-44 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
             <Image
               src="/illustrations/how-it-works.png"
               alt="How pickup works illustration"
@@ -212,12 +206,12 @@ export default function HowItWorks() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="overflow-hidden rounded-3xl bg-white/70 p-6 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:p-8"
+            className="sc-card overflow-hidden p-6 sm:p-8"
           >
-            <div className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+            <div className="text-xs font-bold uppercase tracking-[0.14em] text-brand-700">
               {activeRole.stepLabel}
             </div>
-            <h3 className="mt-2 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            <h3 className="mt-2 text-xl font-bold text-ink sm:text-2xl">
               {activeRole.title}
             </h3>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -225,12 +219,12 @@ export default function HowItWorks() {
                 { title: "What ScrapCo does", items: activeRole.helps },
                 { title: "Why it works for them", items: activeRole.whyJoin },
               ].map((block) => (
-                <div key={block.title} className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/60">
+                <div key={block.title} className="rounded-2xl bg-paper p-5 ring-1 ring-black/5">
                   <div className="text-sm font-semibold text-slate-900">{block.title}</div>
                   <ul className="mt-3 space-y-2 text-sm text-slate-700">
                     {block.items.map((b) => (
                       <li key={b} className="flex gap-2">
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-green-600" />
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-700" />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -241,7 +235,7 @@ export default function HowItWorks() {
             {activeRole.cta ? (
               <Link
                 href={activeRole.cta.href}
-                className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-green-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-700"
+                className="sc-btn-primary mt-6"
               >
                 {activeRole.cta.label}
               </Link>
@@ -250,7 +244,7 @@ export default function HowItWorks() {
         </AnimatePresence>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-3xl bg-slate-50 shadow-sm ring-1 ring-slate-200/60">
+      <div className="mt-8 overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
         <div className="relative h-40 w-full sm:h-48 md:h-56 lg:h-64">
           <Image
             src={journeyBanner}
@@ -297,24 +291,24 @@ function JourneyCard({
       onClick={() => onSelect(role.key)}
       aria-pressed={isActive}
       className={
-        "relative flex-1 overflow-hidden rounded-2xl bg-white/70 p-6 text-left shadow-sm backdrop-blur transition-all duration-300 ease-out hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-400/40 " +
+        "relative flex-1 overflow-hidden rounded-3xl p-6 text-left transition-all duration-300 ease-out hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 " +
         (isActive
-          ? "ring-2 ring-sky-400/50"
-          : "ring-1 ring-slate-200/60")
+          ? "bg-brand-950 text-white ring-1 ring-brand-950 shadow-[0_16px_32px_-16px_rgba(3,42,27,0.6)]"
+          : "bg-white ring-1 ring-black/5")
       }
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-700 ring-1 ring-slate-200/60">
+        <div className={"inline-flex h-11 w-11 items-center justify-center rounded-2xl " + (isActive ? "bg-lime-accent text-brand-950" : "bg-brand-50 text-brand-700")}>
           <Icon className="h-5 w-5" />
         </div>
         {isActive ? (
-          <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-100">
+          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-lime-accent ring-1 ring-white/15">
             Selected
           </span>
         ) : null}
       </div>
-      <div className="mt-4 text-sm font-semibold text-slate-900">{role.stepLabel}</div>
-      <div className="mt-1 text-sm text-slate-600">{role.short}</div>
+      <div className={"mt-4 font-display text-base font-bold " + (isActive ? "text-white" : "text-ink")}>{role.stepLabel}</div>
+      <div className={"mt-1 text-sm " + (isActive ? "text-white/70" : "text-slate-600")}>{role.short}</div>
     </motion.button>
   );
 }

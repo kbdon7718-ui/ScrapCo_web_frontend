@@ -29,7 +29,7 @@ export default function ServiceAreasPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-16 sm:py-20">
       <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Coverage</div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Service Areas</h1>
+      <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">Service Areas</h1>
       <p className="mt-3 text-sm leading-7 text-slate-600">
         ScrapCo currently offers doorstep scrap pickup in the following areas. Coverage expands over time.
       </p>
@@ -43,7 +43,7 @@ export default function ServiceAreasPage() {
           >
             <div className="text-lg font-semibold text-slate-900">{a.name}</div>
             <div className="mt-1 text-sm text-slate-600">{a.state}</div>
-            <div className="mt-4 inline-flex text-sm font-semibold text-sky-700">View details →</div>
+            <div className="mt-4 inline-flex text-sm font-semibold text-brand-800">View details →</div>
           </Link>
         ))}
       </div>
@@ -51,7 +51,7 @@ export default function ServiceAreasPage() {
       <div className="mt-10">
         <Link
           href="/request"
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-green-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-600"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
         >
           Book Pickup
         </Link>

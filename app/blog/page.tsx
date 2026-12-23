@@ -49,7 +49,7 @@ export default async function BlogIndexPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:py-20">
       <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Blog</div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Latest from ScrapCo</h1>
+      <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">Latest from ScrapCo</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
         Stories, updates, and practical tips for a cleaner, smarter scrap business.
       </p>
@@ -74,13 +74,13 @@ export default async function BlogIndexPage() {
 
               <div className="mt-4">
                 {date ? <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">{date}</div> : null}
-                <h2 className="mt-2 line-clamp-2 text-lg font-semibold text-slate-900">{p.title}</h2>
+                <h2 className="mt-2 line-clamp-2 text-lg font-semibold text-ink">{p.title}</h2>
                 <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{p.excerpt || ""}</p>
 
                 <div className="mt-4">
                   <Link
                     href={`/blog/${encodeURIComponent(p.slug)}`}
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-white/70 px-4 text-sm font-semibold text-sky-700 shadow-sm ring-1 ring-slate-200/60 transition-colors hover:bg-white"
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-white/70 px-4 text-sm font-semibold text-brand-800 shadow-sm ring-1 ring-slate-200/60 transition-colors hover:bg-white"
                   >
                     Read More →
                   </Link>

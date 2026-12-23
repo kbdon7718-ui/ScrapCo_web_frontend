@@ -37,8 +37,8 @@ export default function ScheduleLeadForm() {
   return (
     <section className="relative overflow-hidden rounded-3xl bg-slate-50 p-8 sm:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-28 -top-28 h-72 w-72 rounded-full bg-sky-200/25 blur-3xl" />
-        <div className="absolute -right-28 -bottom-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
+        <div className="absolute -left-28 -top-28 h-72 w-72 rounded-full bg-brand-200/25 blur-3xl" />
+        <div className="absolute -right-28 -bottom-28 h-72 w-72 rounded-full bg-brand-200/25 blur-3xl" />
       </div>
 
       <div className="relative rounded-3xl bg-white/70 p-8 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:p-10">
@@ -55,7 +55,7 @@ export default function ScheduleLeadForm() {
             <input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+              className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
               placeholder="+91 9xxxx xxxxx"
             />
           </Field>
@@ -67,7 +67,7 @@ export default function ScheduleLeadForm() {
               onChange={(e) =>
                 setForm((p) => ({ ...p, pickupDate: e.target.value }))
               }
-              className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+              className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
             />
           </Field>
 
@@ -78,7 +78,7 @@ export default function ScheduleLeadForm() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, details: e.target.value }))
                 }
-                className="min-h-[110px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+                className="min-h-[110px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
                 placeholder="Example: 8kg newspaper + 2kg plastic bottles"
               />
             </Field>
@@ -89,7 +89,7 @@ export default function ScheduleLeadForm() {
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.98 }}
               type="submit"
-              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-green-600"
+              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-brand-700"
             >
               Continue to Booking
             </motion.button>
@@ -115,7 +115,7 @@ function Field({
   return (
     <label className="block">
       <div className="mb-1 flex items-center gap-2 text-xs font-semibold text-slate-700">
-        <span className="text-sky-600">{icon}</span>
+        <span className="text-brand-700">{icon}</span>
         {label}
       </div>
       {children}

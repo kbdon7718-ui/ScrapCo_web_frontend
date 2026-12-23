@@ -96,7 +96,7 @@ export default function PartnerPortalPage() {
 					<Handshake className="h-4 w-4" />
 					<span>Partner Program</span>
 				</div>
-				<h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+				<h1 className="mt-4 text-balance text-3xl font-extrabold text-ink sm:text-4xl">
 					Grow Your Scrap Business With ScrapCo
 				</h1>
 				<p className="mt-3 text-pretty text-base text-slate-600 sm:text-lg">Regular orders. Transparent system. Digital control.</p>
@@ -106,11 +106,11 @@ export default function PartnerPortalPage() {
 				<div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
 					<div className="flex items-start justify-between gap-4">
 						<div>
-							<h2 className="text-lg font-semibold text-slate-900">For Scrap Vendors</h2>
+							<h2 className="text-lg font-semibold text-ink">For Scrap Vendors</h2>
 							<p className="mt-1 text-sm text-slate-600">Roz naya kaam, bina grahak dhundhe.</p>
 						</div>
-						<span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-green-50 ring-1 ring-green-100">
-							<ShieldCheck className="h-5 w-5 text-green-700" />
+						<span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 ring-1 ring-brand-100">
+							<ShieldCheck className="h-5 w-5 text-brand-800" />
 						</span>
 					</div>
 
@@ -128,7 +128,7 @@ export default function PartnerPortalPage() {
 							href={VENDOR_APP_URL}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-green-500 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-600"
+							className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
 						>
 							Apply as Vendor
 						</a>
@@ -139,11 +139,11 @@ export default function PartnerPortalPage() {
 				<div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
 					<div className="flex items-start justify-between gap-4">
 						<div>
-							<h2 className="text-lg font-semibold text-slate-900">For Godown Owners</h2>
+							<h2 className="text-lg font-semibold text-ink">For Godown Owners</h2>
 							<p className="mt-1 text-sm text-slate-600">Ab hisaab kitaab system se chalega, andaaze se nahi.</p>
 						</div>
-						<span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 ring-1 ring-sky-100">
-							<Package className="h-5 w-5 text-sky-700" />
+						<span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 ring-1 ring-brand-100">
+							<Package className="h-5 w-5 text-brand-800" />
 						</span>
 					</div>
 
@@ -161,7 +161,7 @@ export default function PartnerPortalPage() {
 							href={GODOWN_APP_URL}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white/70 px-4 text-sm font-semibold text-sky-700 shadow-sm ring-1 ring-slate-200/60 transition-colors hover:bg-white"
+							className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-white/70 px-4 text-sm font-semibold text-brand-800 shadow-sm ring-1 ring-slate-200/60 transition-colors hover:bg-white"
 						>
 							Register as Godown Partner
 						</a>

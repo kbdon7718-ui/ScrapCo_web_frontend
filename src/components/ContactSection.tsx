@@ -98,7 +98,7 @@ export default function ContactSection() {
                   value={
                     <a
                       href="tel:7015277924"
-                      className="font-semibold text-slate-900 hover:text-sky-700"
+                      className="font-semibold text-slate-900 hover:text-brand-800"
                     >
                       7015277924
                     </a>
@@ -111,7 +111,7 @@ export default function ContactSection() {
                   value={
                     <a
                       href="mailto:kbdon7718@gmail.com"
-                      className="font-semibold text-slate-900 hover:text-sky-700"
+                      className="font-semibold text-slate-900 hover:text-brand-800"
                     >
                       kbdon7718@gmail.com
                     </a>
@@ -126,7 +126,7 @@ export default function ContactSection() {
                       href="https://www.instagram.com/_scrapco/"
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-slate-900 hover:text-sky-700"
+                      className="font-semibold text-slate-900 hover:text-brand-800"
                     >
                       @_scrapco
                     </a>
@@ -157,13 +157,13 @@ export default function ContactSection() {
                   href="https://wa.me/917015277924"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-green-600"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-brand-700"
                 >
                   <MessageCircle className="h-5 w-5" />
                   Chat on WhatsApp
                 </a>
                 <div className="mt-2 text-xs text-slate-500">
-                  Prefer booking? Use <Link className="text-sky-700 font-semibold hover:text-sky-800" href="/request">Book Pickup</Link>.
+                  Prefer booking? Use <Link className="text-brand-800 font-semibold hover:text-brand-800" href="/request">Book Pickup</Link>.
                 </div>
               </div>
             </div>
@@ -185,7 +185,7 @@ export default function ContactSection() {
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+                    className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
                     placeholder="Your name"
                     autoComplete="name"
                   />
@@ -195,7 +195,7 @@ export default function ContactSection() {
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+                    className="h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
                     placeholder="Your phone"
                     autoComplete="tel"
                   />
@@ -205,7 +205,7 @@ export default function ContactSection() {
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="min-h-[120px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-green-500/30"
+                    className="min-h-[120px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200/70 outline-none transition focus:ring-2 focus:ring-brand-600/30"
                     placeholder="How can we help?"
                   />
                 </Field>
@@ -214,7 +214,7 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={!canSubmit || status === "loading"}
-                className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-600 px-6 text-sm font-semibold text-white shadow-sm transition-all duration-300 ease-out hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {status === "loading" ? "Sending…" : "Send Message"}
               </button>
@@ -224,7 +224,7 @@ export default function ContactSection() {
                   className={
                     "rounded-2xl px-4 py-3 text-sm " +
                     (status === "success"
-                      ? "bg-green-50 text-green-700 ring-1 ring-green-100"
+                      ? "bg-brand-50 text-brand-800 ring-1 ring-brand-100"
                       : "bg-red-50 text-red-700 ring-1 ring-red-100")
                   }
                 >
@@ -250,7 +250,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+      <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-50 text-brand-800 ring-1 ring-brand-100">
         {icon}
       </div>
       <div>

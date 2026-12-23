@@ -46,17 +46,17 @@ const STAGE_COPY: Record<Stage, { label: string; text: string; tone: string }> =
   assigned: {
     label: "Partner assigned",
     text: "A pickup partner accepted your request and will come in your chosen time slot.",
-    tone: "bg-sky-50 text-sky-800 ring-sky-200",
+    tone: "bg-brand-50 text-brand-800 ring-brand-200",
   },
   on_the_way: {
     label: "Partner on the way",
     text: "Your pickup partner has left and is coming to your address.",
-    tone: "bg-sky-50 text-sky-800 ring-sky-200",
+    tone: "bg-brand-50 text-brand-800 ring-brand-200",
   },
   completed: {
     label: "Completed",
     text: "Your scrap was picked up. Thank you for choosing ScrapCo.",
-    tone: "bg-green-50 text-green-800 ring-green-200",
+    tone: "bg-brand-50 text-brand-800 ring-brand-200",
   },
   cancelled: {
     label: "Cancelled",
@@ -96,7 +96,8 @@ function itemsSummary(p: CustomerPickup) {
     .map((it) => {
       const name = it.scrapTypeName || "Scrap";
       const qty = Number(it.estimatedQuantity);
-      return Number.isFinite(qty) && qty > 0 ? `${name} (${qty} kg)` : name;
+      if (!Number.isFinite(qty) || qty <= 0) return name;
+      return it.unit === "unit" ? `${name} × ${qty}` : `${name} (${qty} kg)`;
     })
     .filter(Boolean);
   return parts.join(", ") || "Scrap pickup";
@@ -119,10 +120,10 @@ function PickupCard({
   const current = stepIndex(stage);
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="sc-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-base font-semibold text-slate-900">{itemsSummary(pickup)}</div>
+          <div className="font-display text-base font-bold text-ink">{itemsSummary(pickup)}</div>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> Booked {formatDate(pickup.createdAt)}</span>
             {pickup.timeSlot ? <span>Slot: {pickup.timeSlot}</span> : null}
@@ -141,7 +142,7 @@ function PickupCard({
         <ol className="mt-5 grid grid-cols-4 gap-2" aria-label="Pickup progress">
           {STEPS.map((step, i) => (
             <li key={step.key} className="flex flex-col gap-1.5">
-              <span className={`h-1.5 rounded-full ${i <= current ? "bg-green-500" : "bg-slate-200"}`} />
+              <span className={`h-1.5 rounded-full ${i <= current ? "bg-brand-600" : "bg-slate-200"}`} />
               <span className={`text-[11px] font-medium sm:text-xs ${i <= current ? "text-slate-900" : "text-slate-400"}`}>
                 {step.label}
               </span>
@@ -155,7 +156,7 @@ function PickupCard({
       {pickup.vendor && (stage === "assigned" || stage === "on_the_way") ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-green-700">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-800">
               <UserRound className="h-5 w-5" />
             </span>
             <div>
@@ -168,7 +169,7 @@ function PickupCard({
           {pickup.vendor.phone ? (
             <a
               href={`tel:${pickup.vendor.phone}`}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-green-700 ring-1 ring-green-200 hover:bg-green-50"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50"
             >
               <Phone className="h-4 w-4" /> Call partner
             </a>
@@ -190,7 +191,7 @@ function PickupCard({
               type="button"
               onClick={onRetry}
               disabled={busy}
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-green-500 px-4 text-sm font-semibold text-white hover:bg-green-600 disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
               <Search className="h-4 w-4" /> Find a partner again
             </button>
@@ -240,7 +241,7 @@ function SetNewPassword({ onDone }: { onDone: () => void }) {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="New password (6+ characters)"
           aria-label="New password"
-          className="h-11 min-w-0 flex-1 rounded-xl bg-white px-3 text-sm ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-green-500/30"
+          className="h-11 min-w-0 flex-1 rounded-xl bg-white px-3 text-sm ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-brand-600/30"
         />
         <button
           type="submit"
@@ -348,7 +349,7 @@ export default function MyPickups() {
       ) : null}
 
       {notice ? (
-        <div role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-100">{notice}</div>
+        <div role="status" className="rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800 ring-1 ring-brand-100">{notice}</div>
       ) : null}
       {error ? (
         <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-100">{error}</div>
@@ -364,7 +365,7 @@ export default function MyPickups() {
           <p className="mt-1 text-sm text-slate-600">Book your first pickup. It takes less than a minute.</p>
           <Link
             href="/request"
-            className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-green-500 px-5 text-sm font-semibold text-white hover:bg-green-600"
+            className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white hover:bg-brand-700"
           >
             Book a pickup
           </Link>

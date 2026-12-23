@@ -11,7 +11,7 @@ const stats = [
 export default function ImpactStats() {
   return (
     <section>
-      <div className="relative overflow-hidden rounded-3xl bg-sky-600 px-6 py-12 text-white shadow-sm ring-1 ring-sky-500/40 md:px-10">
+      <div className="relative overflow-hidden rounded-3xl bg-brand-700 px-6 py-12 text-white shadow-sm ring-1 ring-brand-600/40 md:px-10">
         <div className="pointer-events-none absolute -right-6 -top-4 hidden h-44 w-60 opacity-30 md:block">
           <Image
             src="/illustrations/impact.png"

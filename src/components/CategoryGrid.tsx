@@ -44,7 +44,7 @@ export default function CategoryGrid() {
             whileTap={{ scale: 0.98 }}
             className="rounded-2xl bg-white/70 p-5 shadow-sm ring-1 ring-slate-200/60 backdrop-blur transition-shadow duration-300 ease-out hover:shadow-lg"
           >
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-800 ring-1 ring-brand-100">
               <item.icon className="h-5 w-5" />
             </div>
             <div className="mt-3 text-sm font-semibold text-slate-900">

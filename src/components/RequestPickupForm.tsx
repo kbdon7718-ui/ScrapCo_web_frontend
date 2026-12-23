@@ -7,9 +7,8 @@ import { Check, CheckCircle2, Loader2, MapPin, RefreshCw, X } from "lucide-react
 
 import CustomerSignIn from "@/components/CustomerSignIn";
 import { getApiBaseUrl, getMyProfile, isValidIndianMobile, localPhone } from "@/lib/customerApi";
+import { CATEGORIES, fetchScrapCatalog, formatRate, type ScrapItem } from "@/lib/scrapCatalog";
 import { signOutCustomer, useCustomerSession } from "@/lib/useCustomerSession";
-
-type ScrapTypeOption = { id: string; name: string; ratePerKg: number | null };
 
 type PickupApiBody = {
   address: string;
@@ -31,10 +30,6 @@ function round2(n: number) {
   return Math.round(n * 100) / 100;
 }
 
-function capitalize(s: string) {
-  return s.replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 async function readJsonSafely(res: Response) {
   const text = await res.text();
   if (!text) return null;
@@ -46,18 +41,19 @@ async function readJsonSafely(res: Response) {
 }
 
 const fieldBase =
-  "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30";
+  "h-11 w-full rounded-xl bg-white px-3 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-brand-600/30";
 
 export default function RequestPickupForm() {
   const formId = useId();
   const router = useRouter();
   const session = useCustomerSession();
 
-  const [scrapTypes, setScrapTypes] = useState<ScrapTypeOption[]>([]);
+  const [scrapTypes, setScrapTypes] = useState<ScrapItem[]>([]);
   const [typesState, setTypesState] = useState<"loading" | "ready" | "error">("loading");
+  const [category, setCategory] = useState<string>(CATEGORIES[0].key);
 
-  // Selected items in the order the user picked them, each with its own weight (kg).
-  const [items, setItems] = useState<Array<{ id: string; weight: string }>>([]);
+  // Selected items in the order the user picked them. `qty` is kg for weight items, a count for per-item types.
+  const [items, setItems] = useState<Array<{ id: string; qty: string }>>([]);
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -77,23 +73,8 @@ export default function RequestPickupForm() {
   const loadTypes = useCallback(async () => {
     setTypesState("loading");
     try {
-      const res = await fetch(`${getApiBaseUrl()}/api/scrap-types`, { headers: { Accept: "application/json" } });
-      const data = (await readJsonSafely(res)) as {
-        source?: string;
-        types?: Array<{ id?: string; name?: string; ratePerKg?: number | string | null }>;
-      } | null;
-      // Placeholder types (backend could not reach the database) cannot be booked.
-      if (data?.source === "fallback") throw new Error("fallback");
-      const fromApi = (data?.types || [])
-        .map((t) => {
-          const rate = Number(t.ratePerKg);
-          return {
-            id: String(t.id ?? "").trim(),
-            name: capitalize(String(t.name ?? "").trim()),
-            ratePerKg: t.ratePerKg != null && Number.isFinite(rate) && rate > 0 ? rate : null,
-          };
-        })
-        .filter((t) => t.id && t.name);
+      // Throws when the backend only has placeholder types, which cannot be booked.
+      const fromApi = await fetchScrapCatalog();
       if (!fromApi.length) throw new Error("empty");
       setScrapTypes(fromApi);
       setTypesState("ready");
@@ -120,41 +101,64 @@ export default function RequestPickupForm() {
     };
   }, [session.userId]);
 
-  const nameById = useMemo(() => new Map(scrapTypes.map((t) => [t.id, t.name] as const)), [scrapTypes]);
-  const rateById = useMemo(() => new Map(scrapTypes.map((t) => [t.id, t.ratePerKg] as const)), [scrapTypes]);
+  const typeById = useMemo(() => new Map(scrapTypes.map((t) => [t.id, t] as const)), [scrapTypes]);
+
+  // Only show category tabs that actually have items.
+  const categories = useMemo(
+    () => CATEGORIES.filter((c) => scrapTypes.some((t) => t.category === c.key)),
+    [scrapTypes],
+  );
+  const activeCategory = categories.some((c) => c.key === category) ? category : categories[0]?.key;
+  const visibleTypes = useMemo(
+    () => scrapTypes.filter((t) => t.category === activeCategory || !CATEGORIES.some((c) => c.key === t.category)),
+    [scrapTypes, activeCategory],
+  );
+  const selectedCountByCategory = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const it of items) {
+      const cat = typeById.get(it.id)?.category;
+      if (cat) m.set(cat, (m.get(cat) || 0) + 1);
+    }
+    return m;
+  }, [items, typeById]);
 
   // Estimated payout from the published rates (only items that have a rate).
   const estimatedAmount = useMemo(() => {
     let sum = 0;
     let priced = false;
     for (const it of items) {
-      const rate = rateById.get(it.id);
-      const n = Number(it.weight);
+      const rate = typeById.get(it.id)?.rate;
+      const n = Number(it.qty);
       if (rate && Number.isFinite(n) && n > 0) {
         sum += rate * n;
         priced = true;
       }
     }
     return priced ? Math.round(sum) : null;
-  }, [items, rateById]);
+  }, [items, typeById]);
 
-  const totalWeight = useMemo(
-    () =>
-      round2(
-        items.reduce((acc, it) => {
-          const n = Number(it.weight);
-          return acc + (Number.isFinite(n) && n > 0 ? n : 0);
-        }, 0),
-      ),
-    [items],
-  );
+  const totals = useMemo(() => {
+    let kg = 0;
+    let units = 0;
+    for (const it of items) {
+      const n = Number(it.qty);
+      if (!Number.isFinite(n) || n <= 0) continue;
+      if (typeById.get(it.id)?.unit === "unit") units += n;
+      else kg += n;
+    }
+    return { kg: round2(kg), units: Math.round(units) };
+  }, [items, typeById]);
 
   function toggleType(id: string) {
-    setItems((prev) => (prev.some((x) => x.id === id) ? prev.filter((x) => x.id !== id) : [...prev, { id, weight: "" }]));
+    setItems((prev) => {
+      if (prev.some((x) => x.id === id)) return prev.filter((x) => x.id !== id);
+      // Per-item types usually come one at a time, so start at 1.
+      return [...prev, { id, qty: typeById.get(id)?.unit === "unit" ? "1" : "" }];
+    });
   }
 
-  function setItemWeight(id: string, weight: string) {
-    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, weight } : x)));
+  function setItemQty(id: string, qty: string) {
+    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, qty } : x)));
   }
 
   function validate(): PickupApiBody | null {
@@ -164,8 +168,13 @@ export default function RequestPickupForm() {
       next.items = "Select at least one item.";
     } else {
       for (const it of items) {
-        const n = Number(it.weight);
-        if (!Number.isFinite(n) || n <= 0) next[`w_${it.id}`] = "Enter weight";
+        const n = Number(it.qty);
+        const perItem = typeById.get(it.id)?.unit === "unit";
+        if (perItem) {
+          if (!Number.isInteger(n) || n <= 0) next[`w_${it.id}`] = "Enter how many";
+        } else if (!Number.isFinite(n) || n <= 0) {
+          next[`w_${it.id}`] = "Enter weight";
+        }
       }
     }
     if (!timeSlot.trim()) next.timeSlot = "Choose a time slot.";
@@ -181,7 +190,7 @@ export default function RequestPickupForm() {
       timeSlot: timeSlot.trim(),
       contactName: contactName.trim(),
       contactPhone: localPhone(contactPhone),
-      items: items.map((it) => ({ scrapTypeId: it.id, estimatedQuantity: round2(Number(it.weight)) })),
+      items: items.map((it) => ({ scrapTypeId: it.id, estimatedQuantity: round2(Number(it.qty)) })),
       ...(lat !== undefined ? { latitude: lat } : {}),
       ...(lon !== undefined ? { longitude: lon } : {}),
     };
@@ -268,15 +277,15 @@ export default function RequestPickupForm() {
 
   if (booked) {
     return (
-      <div role="status" className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-green-200">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
-        <h2 className="mt-3 text-xl font-semibold text-slate-900">Pickup booked</h2>
+      <div role="status" className="sc-card p-8 text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-brand-700" />
+        <h2 className="mt-3 text-2xl font-bold text-ink">Pickup booked</h2>
         <p className="mt-2 text-sm text-slate-600">
           We are finding the nearest pickup partner now. You can follow every step on the tracking page.
         </p>
         <Link
           href="/my-pickups"
-          className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-green-500 px-5 text-sm font-semibold text-white hover:bg-green-600"
+          className="sc-btn-primary mt-5"
         >
           Track my pickup
         </Link>
@@ -290,13 +299,13 @@ export default function RequestPickupForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="rounded-3xl bg-white/70 p-5 shadow-sm ring-1 ring-slate-200/60 backdrop-blur sm:p-8"
+      className="sc-card p-5 sm:p-8"
       aria-describedby={submitError ? `${formId}-submit-error` : undefined}
     >
       {session.token && session.email ? (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-800 ring-1 ring-brand-100">
           <span>Signed in as {session.email}</span>
-          <button type="button" onClick={signOutCustomer} className="text-xs font-semibold text-emerald-900 underline-offset-2 hover:underline">
+          <button type="button" onClick={signOutCustomer} className="text-xs font-semibold text-brand-900 underline-offset-2 hover:underline">
             Not you? Sign out
           </button>
         </div>
@@ -304,8 +313,10 @@ export default function RequestPickupForm() {
 
       {/* Items */}
       <fieldset>
-        <legend className="text-sm font-semibold text-slate-900">What do you want to sell?</legend>
-        <p className="mt-1 text-xs text-slate-500">Select items and enter an approximate weight for each.</p>
+        <legend className="font-display text-base font-bold text-ink">What do you want to sell?</legend>
+        <p className="mt-1 text-xs text-slate-500">
+          Pick items from any category. Enter an approximate weight, or the number of pieces for appliances and vehicles.
+        </p>
 
         {typesState === "loading" ? (
           <div className="mt-3 flex flex-wrap gap-2" aria-label="Loading scrap types">
@@ -321,29 +332,57 @@ export default function RequestPickupForm() {
             </button>
           </div>
         ) : (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {scrapTypes.map((t) => {
-              const checked = items.some((x) => x.id === t.id);
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => toggleType(t.id)}
-                  aria-pressed={checked}
-                  className={
-                    "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 transition " +
-                    (checked ? "bg-green-600 text-white ring-green-600" : "bg-white text-slate-700 ring-slate-200 hover:ring-slate-300")
-                  }
-                >
-                  {checked ? <Check className="h-4 w-4" /> : null}
-                  {t.name}
-                  {t.ratePerKg ? (
-                    <span className={checked ? "text-green-100" : "text-slate-500"}>₹{t.ratePerKg}/kg</span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+          <>
+            {categories.length > 1 ? (
+              <div className="sc-scroll-x -mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Scrap categories">
+                {categories.map((c) => {
+                  const active = c.key === activeCategory;
+                  const count = selectedCountByCategory.get(c.key) || 0;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setCategory(c.key)}
+                      className={
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition " +
+                        (active ? "bg-brand-950 text-white" : "bg-paper text-slate-700 ring-1 ring-black/5 hover:bg-white")
+                      }
+                    >
+                      {c.short}
+                      {count ? (
+                        <span className={"rounded-full px-1.5 text-[11px] " + (active ? "bg-lime-accent text-brand-950" : "bg-brand-100 text-brand-800")}>
+                          {count}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+            <div className="mt-3 flex flex-wrap gap-2" role="tabpanel">
+              {visibleTypes.map((t) => {
+                const checked = items.some((x) => x.id === t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => toggleType(t.id)}
+                    aria-pressed={checked}
+                    className={
+                      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 transition " +
+                      (checked ? "bg-brand-700 text-white ring-brand-700" : "bg-white text-slate-700 ring-black/10 hover:ring-brand-500/40")
+                    }
+                  >
+                    {checked ? <Check className="h-4 w-4" /> : null}
+                    {t.name}
+                    {t.rate ? <span className={checked ? "text-brand-100" : "text-slate-500"}>{formatRate(t)}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
+          </>
         )}
         {fieldErrors.items ? <p className="mt-2 text-sm text-red-700">{fieldErrors.items}</p> : null}
 
@@ -351,21 +390,26 @@ export default function RequestPickupForm() {
           <div className="mt-4 space-y-2">
             {items.map((it) => {
               const err = fieldErrors[`w_${it.id}`];
-              const name = nameById.get(it.id) ?? "Item";
+              const type = typeById.get(it.id);
+              const name = type?.name ?? "Item";
+              const perItem = type?.unit === "unit";
               return (
-                <div key={it.id} className={"flex items-center gap-3 rounded-xl bg-white px-3 py-2 ring-1 " + (err ? "ring-red-300" : "ring-slate-200")}>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-900">{name}</span>
+                <div key={it.id} className={"flex items-center gap-3 rounded-2xl bg-white px-3 py-2 ring-1 " + (err ? "ring-red-300" : "ring-black/10")}>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-semibold text-ink">{name}</div>
+                    {type ? <div className="text-xs text-slate-500">{formatRate(type)}</div> : null}
+                  </div>
                   <div className="flex items-center gap-1.5">
                     <input
-                      inputMode="decimal"
-                      value={it.weight}
-                      onChange={(e) => setItemWeight(it.id, e.target.value)}
+                      inputMode={perItem ? "numeric" : "decimal"}
+                      value={it.qty}
+                      onChange={(e) => setItemQty(it.id, perItem ? e.target.value.replace(/\D/g, "") : e.target.value)}
                       placeholder="0"
-                      aria-label={`Weight of ${name} in kg`}
+                      aria-label={perItem ? `Number of ${name}` : `Weight of ${name} in kg`}
                       aria-invalid={err ? true : undefined}
-                      className="h-9 w-20 rounded-lg bg-slate-50 px-2 text-right text-sm ring-1 ring-slate-200 outline-none focus:ring-2 focus:ring-green-500/30"
+                      className="h-9 w-20 rounded-lg bg-paper px-2 text-right text-sm ring-1 ring-black/10 outline-none focus:ring-2 focus:ring-brand-600/30"
                     />
-                    <span className="text-sm text-slate-500">kg</span>
+                    <span className="w-9 text-sm text-slate-500">{perItem ? "pcs" : "kg"}</span>
                   </div>
                   <button
                     type="button"
@@ -380,16 +424,18 @@ export default function RequestPickupForm() {
             })}
             <div className="flex justify-between px-1 pt-1 text-sm">
               <span className="text-slate-500">Approx. total</span>
-              <span className="font-semibold text-slate-900">{totalWeight} kg</span>
+              <span className="font-semibold text-ink">
+                {[totals.kg ? `${totals.kg} kg` : "", totals.units ? `${totals.units} pcs` : ""].filter(Boolean).join(" + ") || "0 kg"}
+              </span>
             </div>
             {estimatedAmount != null ? (
-              <div className="flex justify-between rounded-xl bg-green-50 px-3 py-2 text-sm ring-1 ring-green-100">
-                <span className="text-green-800">Estimated amount you get</span>
-                <span className="font-semibold text-green-900">₹{estimatedAmount.toLocaleString("en-IN")}</span>
+              <div className="flex justify-between rounded-xl bg-brand-50 px-3 py-2 text-sm ring-1 ring-brand-100">
+                <span className="text-brand-800">Estimated amount you get</span>
+                <span className="font-semibold text-brand-900">₹{estimatedAmount.toLocaleString("en-IN")}</span>
               </div>
             ) : null}
             {estimatedAmount != null ? (
-              <p className="px-1 text-xs text-slate-500">Final amount depends on the actual weight measured at your door.</p>
+              <p className="px-1 text-xs text-slate-500">Final amount depends on the actual weight and condition checked at your door.</p>
             ) : null}
           </div>
         ) : null}
@@ -397,7 +443,7 @@ export default function RequestPickupForm() {
 
       {/* Time slot */}
       <fieldset className="mt-8">
-        <legend className="text-sm font-semibold text-slate-900">Preferred time</legend>
+        <legend className="font-display text-base font-bold text-ink">Preferred time</legend>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {TIME_SLOTS.map((s) => {
             const active = timeSlot === s.value;
@@ -407,7 +453,7 @@ export default function RequestPickupForm() {
                 type="button"
                 onClick={() => setTimeSlot(s.value)}
                 aria-pressed={active}
-                className={"rounded-xl px-2 py-3 text-center ring-1 transition " + (active ? "bg-green-50 ring-green-500" : "bg-white ring-slate-200 hover:ring-slate-300")}
+                className={"rounded-xl px-2 py-3 text-center ring-1 transition " + (active ? "bg-brand-50 ring-brand-600" : "bg-white ring-slate-200 hover:ring-slate-300")}
               >
                 <div className="text-sm font-semibold text-slate-900">{s.value}</div>
                 <div className="mt-0.5 text-xs text-slate-500">{s.hint}</div>
@@ -420,7 +466,7 @@ export default function RequestPickupForm() {
 
       {/* Contact */}
       <fieldset className="mt-8">
-        <legend className="text-sm font-semibold text-slate-900">Your contact details</legend>
+        <legend className="font-display text-base font-bold text-ink">Your contact details</legend>
         <p className="mt-1 text-xs text-slate-500">Your pickup partner uses these to find you and call before arriving.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
@@ -438,7 +484,7 @@ export default function RequestPickupForm() {
           </div>
           <div>
             <label htmlFor={`${formId}-phone`} className="sr-only">Mobile number</label>
-            <div className={`flex items-center rounded-xl bg-white shadow-sm ring-1 focus-within:ring-2 focus-within:ring-green-500/30 ${errorRing("contactPhone")}`}>
+            <div className={`flex items-center rounded-xl bg-white shadow-sm ring-1 focus-within:ring-2 focus-within:ring-brand-600/30 ${errorRing("contactPhone")}`}>
               <span className="pl-3 text-sm text-slate-500">+91</span>
               <input
                 id={`${formId}-phone`}
@@ -461,14 +507,14 @@ export default function RequestPickupForm() {
       {/* Address + current location */}
       <div className="mt-8 grid gap-4 md:grid-cols-[1fr_240px]">
         <div>
-          <label htmlFor={`${formId}-address`} className="text-sm font-semibold text-slate-900">Pickup address</label>
+          <label htmlFor={`${formId}-address`} className="font-display text-base font-bold text-ink">Pickup address</label>
           <textarea
             id={`${formId}-address`}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             autoComplete="street-address"
             className={
-              "mt-2 min-h-[120px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-green-500/30 " +
+              "mt-2 min-h-[120px] w-full rounded-xl bg-white px-3 py-2 text-sm shadow-sm ring-1 outline-none transition focus:ring-2 focus:ring-brand-600/30 " +
               errorRing("address")
             }
             placeholder="House no., street, area, city"
@@ -479,20 +525,20 @@ export default function RequestPickupForm() {
 
         <div>
           <div className="text-sm font-semibold text-slate-900">
-            Exact location <span className="font-normal text-green-700">(recommended)</span>
+            Exact location <span className="font-normal text-brand-800">(recommended)</span>
           </div>
           <div
             className={
               "mt-2 flex min-h-[120px] flex-col justify-between gap-3 rounded-xl p-3 ring-1 " +
-              (geoStatus === "ready" ? "bg-green-50 ring-green-200" : "bg-white ring-slate-200/70")
+              (geoStatus === "ready" ? "bg-brand-50 ring-brand-200" : "bg-white ring-slate-200/70")
             }
           >
             <div className="flex items-start gap-2 text-sm">
-              <MapPin className={"mt-0.5 h-4 w-4 shrink-0 " + (geoStatus === "ready" ? "text-green-600" : "text-slate-400")} />
+              <MapPin className={"mt-0.5 h-4 w-4 shrink-0 " + (geoStatus === "ready" ? "text-brand-700" : "text-slate-400")} />
               {geoStatus === "ready" ? (
                 <div>
-                  <div className="font-medium text-green-800">Location added</div>
-                  <div className="mt-0.5 text-xs text-green-700">The nearest partner gets your request first.</div>
+                  <div className="font-medium text-brand-800">Location added</div>
+                  <div className="mt-0.5 text-xs text-brand-800">The nearest partner gets your request first.</div>
                 </div>
               ) : geoStatus === "denied" ? (
                 <span className="text-slate-600">Location access was blocked. We will use your address instead.</span>
@@ -504,7 +550,7 @@ export default function RequestPickupForm() {
               type="button"
               onClick={useGeolocation}
               disabled={geoStatus === "loading"}
-              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-green-700 ring-1 ring-green-200 transition hover:bg-green-50 disabled:opacity-60"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-brand-800 ring-1 ring-brand-200 transition hover:bg-brand-50 disabled:opacity-60"
             >
               {geoStatus === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
               {geoStatus === "loading" ? "Getting location…" : geoStatus === "ready" ? "Update location" : "Use my current location"}
@@ -527,7 +573,7 @@ export default function RequestPickupForm() {
       <button
         type="submit"
         disabled={submitting || typesState !== "ready"}
-        className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-green-500 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="sc-btn-primary mt-8 h-13 w-full text-base"
       >
         {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         {submitting ? "Booking…" : "Book pickup"}

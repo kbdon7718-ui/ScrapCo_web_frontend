@@ -21,7 +21,7 @@ export type CustomerPickup = {
   cancelledAt: string | null;
   etaMinutes: number | null;
   vendor: { name: string | null; phone: string | null } | null;
-  items: Array<{ id: string; scrapTypeName: string | null; estimatedQuantity: number | null }>;
+  items: Array<{ id: string; scrapTypeName: string | null; estimatedQuantity: number | null; unit?: "kg" | "unit" }>;
 };
 
 export function getApiBaseUrl() {

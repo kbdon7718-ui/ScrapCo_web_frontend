@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PasswordRecoveryWatcher from "@/components/PasswordRecoveryWatcher";
+
+const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const heading = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-heading", display: "swap" });
 
 const siteUrl = "https://scrapco.app";
 
@@ -54,8 +58,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-white text-slate-900">
+    <html lang="en" className={`${body.variable} ${heading.variable}`}>
+      <body className="min-h-screen bg-paper text-ink">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}

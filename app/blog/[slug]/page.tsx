@@ -116,7 +116,7 @@ export default async function BlogDetailPage({
 
 		<Link
 		  href="/request"
-		  className="inline-flex h-10 items-center justify-center rounded-xl bg-green-500 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-600"
+		  className="inline-flex h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
 		>
 		  Book Pickup
 		</Link>
@@ -124,7 +124,7 @@ export default async function BlogDetailPage({
 
       {date ? <div className="mt-8 text-xs font-semibold uppercase tracking-wider text-slate-500">{date}</div> : null}
 
-      <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">{post.title}</h1>
+      <h1 className="mt-2 font-serif text-3xl font-extrabold text-ink sm:text-5xl">{post.title}</h1>
 
       <HeaderImage src={post.featured_image} alt={post.title} />
 
@@ -135,7 +135,7 @@ export default async function BlogDetailPage({
       <div className="mt-12">
         <Link
           href="/blog"
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-green-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-600"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
         >
           Back to Blog
         </Link>

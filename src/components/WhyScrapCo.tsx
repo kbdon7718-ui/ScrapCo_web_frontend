@@ -27,8 +27,8 @@ export default function WhyScrapCo() {
   return (
     <section className="relative overflow-hidden rounded-3xl bg-slate-50 p-8 sm:p-10">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-32 -bottom-28 h-72 w-72 rounded-full bg-emerald-200/25 blur-3xl" />
-        <div className="absolute -right-32 -top-28 h-72 w-72 rounded-full bg-sky-200/25 blur-3xl" />
+        <div className="absolute -left-32 -bottom-28 h-72 w-72 rounded-full bg-brand-200/25 blur-3xl" />
+        <div className="absolute -right-32 -top-28 h-72 w-72 rounded-full bg-brand-200/25 blur-3xl" />
       </div>
 
       <div className="relative">
@@ -46,7 +46,7 @@ export default function WhyScrapCo() {
               key={f.title}
               className="rounded-2xl bg-white/70 p-7 shadow-sm ring-1 ring-slate-200/60 backdrop-blur transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg"
             >
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-800 ring-1 ring-brand-100">
                 <f.icon className="h-5 w-5" />
               </div>
               <div className="mt-4 text-base font-semibold text-slate-900">{f.title}</div>

@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="text-2xl font-semibold text-slate-900">About ScrapCo</h1>
+    <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">About ScrapCo</h1>
       <p className="mt-3 text-sm leading-6 text-slate-600">
         ScrapCo is building a simple way for households and small businesses to
         sell scrap with transparent pricing, doorstep pickup, and payment on pickup.

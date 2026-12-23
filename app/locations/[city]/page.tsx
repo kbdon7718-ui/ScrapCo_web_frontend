@@ -62,7 +62,7 @@ export default async function CityPage({
       />
 
       <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Service Area</div>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">
         Scrap Pickup in {label}
       </h1>
       <p className="mt-3 text-sm leading-7 text-slate-600">
@@ -72,7 +72,7 @@ export default async function CityPage({
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-green-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-green-600"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700"
           href="/request"
         >
           Book Pickup
@@ -86,12 +86,12 @@ export default async function CityPage({
       </div>
 
       <section className="mt-12">
-        <h2 className="text-xl font-semibold text-slate-900">Materials we handle</h2>
+        <h2 className="text-xl font-semibold text-ink">Materials we handle</h2>
         <p className="mt-2 text-sm text-slate-600">Paper, plastic, and metal scrap (availability can vary by area).</p>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-slate-900">FAQs</h2>
+        <h2 className="text-xl font-semibold text-ink">FAQs</h2>
         <div className="mt-4 space-y-4 text-sm text-slate-700">
           <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
             <div className="font-semibold text-slate-900">Do you provide scrap pickup near me?</div>

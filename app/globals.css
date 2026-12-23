@@ -1,1 +1,82 @@
 @import "tailwindcss";
+
+/* ScrapCo design tokens -------------------------------------------------------
+   Deep forest green brand with a fresh lime accent on a warm off-white page. */
+@theme {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #ecfdf3;
+  --color-brand-100: #d1fadf;
+  --color-brand-200: #a6f4c5;
+  --color-brand-300: #6ce9a6;
+  --color-brand-400: #32d583;
+  --color-brand-500: #12b76a;
+  --color-brand-600: #039855;
+  --color-brand-700: #027a48;
+  --color-brand-800: #05603a;
+  --color-brand-900: #054f31;
+  --color-brand-950: #032a1b;
+
+  --color-lime-accent: #c6f432;
+  --color-ink: #0c1a14;
+  --color-paper: #f7f7f2;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Shared building blocks */
+@layer components {
+  .sc-container { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .sc-eyebrow { @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-700; }
+  .sc-h2 { @apply mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl; }
+  .sc-lead { @apply mt-3 max-w-2xl text-base leading-7 text-slate-600; }
+  .sc-card { @apply rounded-3xl bg-white ring-1 ring-black/5 shadow-[0_1px_2px_rgba(12,26,20,0.04),0_8px_24px_-12px_rgba(12,26,20,0.12)]; }
+  .sc-btn, .sc-btn-primary, .sc-btn-lime, .sc-btn-ghost, .sc-btn-ghost-dark {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .sc-btn-primary { @apply bg-brand-700 text-white shadow-[0_10px_24px_-10px_rgba(2,122,72,0.7)] hover:bg-brand-800; }
+  .sc-btn-lime { @apply bg-lime-accent text-brand-950 hover:brightness-95; }
+  .sc-btn-ghost { @apply bg-white text-ink ring-1 ring-black/10 hover:bg-slate-50; }
+  .sc-btn-ghost-dark { @apply bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/15; }
+  .sc-chip { @apply inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-black/5; }
+}
+
+/* Soft dotted texture used on dark brand sections */
+.sc-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Hide scrollbars on horizontal tab rows while keeping them scrollable */
+.sc-scroll-x {
+  scrollbar-width: none;
+}
+.sc-scroll-x::-webkit-scrollbar {
+  display: none;
+}

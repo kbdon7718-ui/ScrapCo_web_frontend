@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 
 export default function MyPickupsPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">My Pickups</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink">My Pickups</h1>
           <p className="mt-2 text-sm text-slate-600">Live status of your bookings. This page updates on its own.</p>
         </div>
         <Link
           href="/request"
-          className="inline-flex h-10 items-center justify-center rounded-xl bg-green-500 px-4 text-sm font-semibold text-white hover:bg-green-600"
+          className="inline-flex h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
         >
           Book another pickup
         </Link>

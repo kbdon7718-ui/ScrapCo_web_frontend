@@ -132,7 +132,7 @@ export default function ContactUsFormCard() {
             className={
               "rounded-lg px-4 py-3 text-sm " +
               (status === "success"
-                ? "bg-green-50 text-green-700 ring-1 ring-green-100"
+                ? "bg-brand-50 text-brand-800 ring-1 ring-brand-100"
                 : "bg-red-50 text-red-700 ring-1 ring-red-100")
             }
           >
