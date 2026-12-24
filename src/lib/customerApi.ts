@@ -22,6 +22,23 @@ export type CustomerPickup = {
   etaMinutes: number | null;
   vendor: { name: string | null; phone: string | null } | null;
   items: Array<{ id: string; scrapTypeName: string | null; estimatedQuantity: number | null; unit?: "kg" | "unit" }>;
+  /** Price the customer asked for when booking. */
+  expectedAmount?: number | null;
+  /** Price agreed with the partner (customer's price or the chosen offer). */
+  agreedAmount?: number | null;
+  /** Signed links to the customer's reference photos. */
+  photos?: string[];
+  /** Price offers from partners, while no partner is assigned. */
+  offers?: PartnerOffer[];
+  canChangePartner?: boolean;
+};
+
+export type PartnerOffer = {
+  id: string;
+  vendorName: string;
+  amount: number;
+  note: string | null;
+  updatedAt: string | null;
 };
 
 export function getApiBaseUrl() {
@@ -69,6 +86,24 @@ export async function cancelMyPickup(token: string, id: string) {
 
 export async function findPartnerAgain(token: string, id: string) {
   await authed(`/api/pickups/${encodeURIComponent(id)}/find-vendor`, token, { method: "POST", body: "{}" });
+}
+
+/** Upload one (already resized) reference photo; returns the storage path to send with the booking. */
+export async function uploadPickupPhoto(token: string, dataUrl: string): Promise<string> {
+  const data = await authed("/api/pickups/media", token, { method: "POST", body: JSON.stringify({ dataUrl }) });
+  if (typeof data.path !== "string") throw new Error("Photo upload failed.");
+  return data.path;
+}
+
+export async function acceptPartnerOffer(token: string, pickupId: string, offerId: string) {
+  await authed(`/api/pickups/${encodeURIComponent(pickupId)}/offers/${encodeURIComponent(offerId)}/accept`, token, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export async function changePartner(token: string, pickupId: string) {
+  await authed(`/api/pickups/${encodeURIComponent(pickupId)}/change-partner`, token, { method: "POST", body: "{}" });
 }
 
 /** The signed-in customer's own profile (RLS: select own row). */

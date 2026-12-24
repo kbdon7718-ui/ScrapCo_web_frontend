@@ -2,10 +2,17 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock, Loader2, MapPin, Phone, RefreshCw, Search, Truck, UserRound, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, HandCoins, IndianRupee, Loader2, MapPin, Phone, RefreshCw, Repeat2, Search, Truck, UserRound, XCircle } from "lucide-react";
 
 import CustomerSignIn from "@/components/CustomerSignIn";
-import { cancelMyPickup, findPartnerAgain, listMyPickups, type CustomerPickup } from "@/lib/customerApi";
+import {
+  acceptPartnerOffer,
+  cancelMyPickup,
+  changePartner,
+  findPartnerAgain,
+  listMyPickups,
+  type CustomerPickup,
+} from "@/lib/customerApi";
 import { getSupabaseBrowserClient } from "@/lib/supabaseBrowserClient";
 import {
   clearPasswordRecovery,
@@ -40,7 +47,7 @@ function stageOf(status: string): Stage {
 const STAGE_COPY: Record<Stage, { label: string; text: string; tone: string }> = {
   searching: {
     label: "Finding a pickup partner",
-    text: "We are offering your pickup to the nearest partners. This usually takes a few minutes.",
+    text: "We are offering your pickup to the nearest partners. Partners may also send you their price offers here.",
     tone: "bg-amber-50 text-amber-800 ring-amber-200",
   },
   assigned: {
@@ -64,8 +71,8 @@ const STAGE_COPY: Record<Stage, { label: string; text: string; tone: string }> =
     tone: "bg-slate-100 text-slate-700 ring-slate-200",
   },
   no_partner: {
-    label: "No partner available right now",
-    text: "All nearby partners are busy at the moment. Try again, or we will call you to reschedule.",
+    label: "Waiting for a partner",
+    text: "No nearby partner has taken it yet. Your order stays open for all partners, and their price offers appear here.",
     tone: "bg-red-50 text-red-800 ring-red-200",
   },
 };
@@ -103,17 +110,25 @@ function itemsSummary(p: CustomerPickup) {
   return parts.join(", ") || "Scrap pickup";
 }
 
+const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+
 function PickupCard({
   pickup,
   busy,
   onCancel,
   onRetry,
+  onAcceptOffer,
+  onChangePartner,
 }: {
   pickup: CustomerPickup;
   busy: boolean;
   onCancel: () => void;
   onRetry: () => void;
+  onAcceptOffer: (offerId: string, amount: number, vendorName: string) => void;
+  onChangePartner: () => void;
 }) {
+  const offers = pickup.offers || [];
+  const photos = pickup.photos || [];
   const stage = stageOf(pickup.status);
   const copy = STAGE_COPY[stage];
   const finished = stage === "completed" || stage === "cancelled";
@@ -153,6 +168,52 @@ function PickupCard({
 
       <p className="mt-4 text-sm text-slate-600">{copy.text}</p>
 
+      {pickup.agreedAmount || pickup.expectedAmount ? (
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-sky-800 ring-1 ring-sky-100">
+          <IndianRupee className="h-3.5 w-3.5" />
+          {pickup.agreedAmount ? `Agreed price ${rupees(pickup.agreedAmount)}` : `Your price ${rupees(pickup.expectedAmount as number)}`}
+        </p>
+      ) : null}
+
+      {photos.length ? (
+        <ul className="mt-3 flex gap-2" aria-label="Your photos">
+          {photos.map((url, i) => (
+            <li key={url}>
+              <a href={url} target="_blank" rel="noreferrer" className="block h-16 w-16 overflow-hidden rounded-xl ring-1 ring-slate-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={`Your photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {offers.length && (stage === "searching" || stage === "no_partner") ? (
+        <section className="mt-4 rounded-2xl bg-paper p-3 ring-1 ring-slate-200" aria-label="Price offers">
+          <div className="flex items-center gap-2 px-1 text-sm font-bold text-ink">
+            <HandCoins className="h-4 w-4 text-brand-600" /> {offers.length === 1 ? "1 price offer" : `${offers.length} price offers`}
+          </div>
+          <ul className="mt-2 space-y-2">
+            {offers.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-ink">{o.vendorName}</div>
+                  {o.note ? <div className="mt-0.5 text-xs text-slate-500">“{o.note}”</div> : null}
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onAcceptOffer(o.id, o.amount, o.vendorName)}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
+                >
+                  Accept {rupees(o.amount)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {pickup.vendor && (stage === "assigned" || stage === "on_the_way") ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
           <div className="flex items-center gap-3">
@@ -186,6 +247,16 @@ function PickupCard({
 
       {!finished ? (
         <div className="mt-5 flex flex-wrap gap-2">
+          {pickup.canChangePartner ? (
+            <button
+              type="button"
+              onClick={onChangePartner}
+              disabled={busy}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50 disabled:opacity-60"
+            >
+              <Repeat2 className="h-4 w-4" /> Change partner
+            </button>
+          ) : null}
           {stage === "no_partner" ? (
             <button
               type="button"
@@ -288,15 +359,27 @@ export default function MyPickups() {
     return () => clearInterval(id);
   }, [session.token, load]);
 
-  async function act(id: string, action: "cancel" | "retry") {
+  async function act(id: string, action: "cancel" | "retry" | "change" | "offer", offer?: { id: string; amount: number; vendorName: string }) {
     if (!session.token) return;
     if (action === "cancel" && !window.confirm("Cancel this pickup?")) return;
+    if (action === "change" && !window.confirm("Release this partner and find another one? They will not get this pickup again.")) return;
+    if (action === "offer" && offer && !window.confirm(`Accept ${offer.vendorName}'s offer of ₹${Math.round(offer.amount).toLocaleString("en-IN")}?`)) return;
     setBusyId(id);
     setNotice("");
     try {
       if (action === "cancel") await cancelMyPickup(session.token, id);
+      else if (action === "change") await changePartner(session.token, id);
+      else if (action === "offer" && offer) await acceptPartnerOffer(session.token, id, offer.id);
       else await findPartnerAgain(session.token, id);
-      setNotice(action === "cancel" ? "Your pickup was cancelled." : "We are looking for a partner again.");
+      setNotice(
+        action === "cancel"
+          ? "Your pickup was cancelled."
+          : action === "change"
+            ? "We released that partner and are finding you another one."
+            : action === "offer"
+              ? `${offer?.vendorName || "The partner"} will pick up your scrap.`
+              : "We are looking for a partner again.",
+      );
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -376,7 +459,15 @@ export default function MyPickups() {
             <section className="space-y-3" aria-labelledby="active-title">
               <h2 id="active-title" className="text-sm font-semibold uppercase tracking-wider text-slate-500">Current</h2>
               {active.map((p) => (
-                <PickupCard key={p.id} pickup={p} busy={busyId === p.id} onCancel={() => act(p.id, "cancel")} onRetry={() => act(p.id, "retry")} />
+                <PickupCard
+                  key={p.id}
+                  pickup={p}
+                  busy={busyId === p.id}
+                  onCancel={() => act(p.id, "cancel")}
+                  onRetry={() => act(p.id, "retry")}
+                  onAcceptOffer={(offerId, amount, vendorName) => act(p.id, "offer", { id: offerId, amount, vendorName })}
+                  onChangePartner={() => act(p.id, "change")}
+                />
               ))}
             </section>
           ) : null}
@@ -384,7 +475,15 @@ export default function MyPickups() {
             <section className="space-y-3" aria-labelledby="past-title">
               <h2 id="past-title" className="text-sm font-semibold uppercase tracking-wider text-slate-500">Past</h2>
               {past.map((p) => (
-                <PickupCard key={p.id} pickup={p} busy={busyId === p.id} onCancel={() => act(p.id, "cancel")} onRetry={() => act(p.id, "retry")} />
+                <PickupCard
+                  key={p.id}
+                  pickup={p}
+                  busy={busyId === p.id}
+                  onCancel={() => act(p.id, "cancel")}
+                  onRetry={() => act(p.id, "retry")}
+                  onAcceptOffer={(offerId, amount, vendorName) => act(p.id, "offer", { id: offerId, amount, vendorName })}
+                  onChangePartner={() => act(p.id, "change")}
+                />
               ))}
             </section>
           ) : null}

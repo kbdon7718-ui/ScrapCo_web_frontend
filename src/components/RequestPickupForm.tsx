@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
-import { Check, CheckCircle2, Loader2, MapPin, RefreshCw, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Camera, Check, CheckCircle2, ImagePlus, IndianRupee, Loader2, MapPin, RefreshCw, X } from "lucide-react";
 
 import CustomerSignIn from "@/components/CustomerSignIn";
 import ItemArt from "@/components/ItemArt";
-import { getApiBaseUrl, getMyProfile, isValidIndianMobile, localPhone } from "@/lib/customerApi";
+import { getApiBaseUrl, getMyProfile, isValidIndianMobile, localPhone, uploadPickupPhoto } from "@/lib/customerApi";
+import { resizeImageToDataUrl } from "@/lib/imageResize";
 import { CATEGORIES, fetchScrapCatalog, formatRate, type ScrapItem } from "@/lib/scrapCatalog";
 import { signOutCustomer, useCustomerSession } from "@/lib/useCustomerSession";
 
@@ -19,7 +20,12 @@ type PickupApiBody = {
   latitude?: number;
   longitude?: number;
   items: Array<{ scrapTypeId: string; estimatedQuantity: number }>;
+  expectedAmount?: number;
+  mediaPaths?: string[];
 };
+
+const MAX_PHOTOS = 4;
+type PhotoDraft = { key: string; dataUrl: string; path?: string };
 
 const TIME_SLOTS = [
   { value: "Morning", hint: "9 AM – 12 PM" },
@@ -59,6 +65,14 @@ export default function RequestPickupForm() {
   const [contactPhone, setContactPhone] = useState("");
   const [address, setAddress] = useState("");
   const [timeSlot, setTimeSlot] = useState("");
+  const [expectedAmount, setExpectedAmount] = useState("");
+  const [photos, setPhotos] = useState<PhotoDraft[]>([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  // Read at submit time (also when the booking is sent after signing in).
+  const photosRef = useRef<PhotoDraft[]>([]);
+  photosRef.current = photos;
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [lat, setLat] = useState<number | undefined>(undefined);
   const [lon, setLon] = useState<number | undefined>(undefined);
@@ -171,6 +185,38 @@ export default function RequestPickupForm() {
     setItems((prev) => prev.map((x) => (x.id === id ? { ...x, qty } : x)));
   }
 
+  async function addPhotos(files: FileList | null) {
+    setPhotoError("");
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    const room = MAX_PHOTOS - photosRef.current.length;
+    if (room <= 0) {
+      setPhotoError(`You can add up to ${MAX_PHOTOS} photos.`);
+      return;
+    }
+    if (list.length > room) setPhotoError(`Only ${MAX_PHOTOS} photos can be added. The first ${room} were kept.`);
+    setPhotoBusy(true);
+    try {
+      for (const file of list.slice(0, room)) {
+        try {
+          const dataUrl = await resizeImageToDataUrl(file);
+          const key = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          setPhotos((prev) => (prev.length >= MAX_PHOTOS ? prev : [...prev, { key, dataUrl }]));
+        } catch (e) {
+          setPhotoError(e instanceof Error ? e.message : "This photo could not be added.");
+        }
+      }
+    } finally {
+      setPhotoBusy(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  function removePhoto(key: string) {
+    setPhotos((prev) => prev.filter((p) => p.key !== key));
+    setPhotoError("");
+  }
+
   function validate(): PickupApiBody | null {
     const next: Record<string, string> = {};
 
@@ -191,6 +237,10 @@ export default function RequestPickupForm() {
     if (!contactName.trim()) next.contactName = "Enter your name.";
     if (!isValidIndianMobile(contactPhone)) next.contactPhone = "Enter a valid 10-digit mobile number.";
     if (address.trim().length < 8) next.address = "Enter your full address (house no., street, area, city).";
+    const expected = expectedAmount.trim() ? Number(expectedAmount) : null;
+    if (expected != null && (!Number.isInteger(expected) || expected <= 0 || expected > 10000000)) {
+      next.expectedAmount = "Enter your price in whole rupees, or leave it empty.";
+    }
 
     setFieldErrors(next);
     if (Object.keys(next).length) return null;
@@ -201,6 +251,7 @@ export default function RequestPickupForm() {
       contactName: contactName.trim(),
       contactPhone: localPhone(contactPhone),
       items: items.map((it) => ({ scrapTypeId: it.id, estimatedQuantity: round2(Number(it.qty)) })),
+      ...(expectedAmount.trim() ? { expectedAmount: Number(expectedAmount) } : {}),
       ...(lat !== undefined ? { latitude: lat } : {}),
       ...(lon !== undefined ? { longitude: lon } : {}),
     };
@@ -211,10 +262,28 @@ export default function RequestPickupForm() {
       setSubmitting(true);
       setSubmitError("");
       try {
+        // Upload photos first (each once, even if the booking is retried).
+        const mediaPaths: string[] = [];
+        for (const [i, photo] of photosRef.current.entries()) {
+          if (!photo.path) {
+            try {
+              const path = await uploadPickupPhoto(token, photo.dataUrl);
+              setPhotos((prev) => prev.map((p) => (p.key === photo.key ? { ...p, path } : p)));
+              photo.path = path;
+            } catch (e) {
+              setSubmitError(
+                `Photo ${i + 1} could not be uploaded (${e instanceof Error ? e.message : "error"}). Remove it or try again.`,
+              );
+              return;
+            }
+          }
+          mediaPaths.push(photo.path);
+        }
+
         const res = await fetch(`${getApiBaseUrl()}/api/pickups`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify(body),
+          body: JSON.stringify(mediaPaths.length ? { ...body, mediaPaths } : body),
         });
         const data = await readJsonSafely(res);
 
@@ -226,6 +295,8 @@ export default function RequestPickupForm() {
 
         setBooked(true);
         setItems([]);
+        setPhotos([]);
+        setExpectedAmount("");
         setAddress("");
         setTimeSlot("");
         setLat(undefined);
@@ -457,6 +528,80 @@ export default function RequestPickupForm() {
             ) : null}
           </div>
         ) : null}
+      </fieldset>
+
+      {/* Reference photos */}
+      <fieldset className="mt-8">
+        <legend className="font-display text-base font-bold text-ink">
+          Photos <span className="font-normal text-slate-500">(optional)</span>
+        </legend>
+        <p className="mt-1 text-xs text-slate-500">
+          Add up to {MAX_PHOTOS} photos of your scrap. Partners see how much there is before they come.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2.5">
+          {photos.map((p, i) => (
+            <div key={p.key} className="relative h-20 w-20 overflow-hidden rounded-2xl ring-1 ring-slate-200">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.dataUrl} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => removePhoto(p.key)}
+                aria-label={`Remove photo ${i + 1}`}
+                className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white hover:bg-black/75"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+          {photos.length < MAX_PHOTOS ? (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={photoBusy}
+              className="flex h-20 w-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-slate-300 text-xs font-semibold text-slate-600 transition hover:border-sky-400 hover:text-sky-700 disabled:opacity-60"
+            >
+              {photoBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : photos.length ? <ImagePlus className="h-5 w-5" /> : <Camera className="h-5 w-5" />}
+              {photoBusy ? "Adding…" : "Add photo"}
+            </button>
+          ) : null}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => addPhotos(e.target.files)}
+          />
+        </div>
+        {photoError ? <p className="mt-2 text-sm text-red-700">{photoError}</p> : null}
+      </fieldset>
+
+      {/* Customer's own price */}
+      <fieldset className="mt-8">
+        <legend className="font-display text-base font-bold text-ink">
+          Your expected price <span className="font-normal text-slate-500">(optional)</span>
+        </legend>
+        <p className="mt-1 text-xs text-slate-500">
+          Partners can accept your price or send you their own offer. You choose.
+          {estimatedAmount != null ? ` By our rates it is about ₹${estimatedAmount.toLocaleString("en-IN")}.` : ""}
+        </p>
+        <div
+          className={`mt-3 flex max-w-xs items-center rounded-xl bg-white shadow-sm ring-1 focus-within:ring-2 focus-within:ring-brand-600/30 ${errorRing("expectedAmount")}`}
+        >
+          <IndianRupee className="ml-3 h-4 w-4 text-slate-500" aria-hidden="true" />
+          <input
+            inputMode="numeric"
+            value={expectedAmount}
+            onChange={(e) => setExpectedAmount(e.target.value.replace(/\D/g, "").slice(0, 8))}
+            placeholder={estimatedAmount != null ? String(estimatedAmount) : "e.g. 1500"}
+            aria-label="Your expected price in rupees"
+            aria-invalid={fieldErrors.expectedAmount ? true : undefined}
+            className="h-11 w-full min-w-0 rounded-xl bg-transparent px-2 text-sm outline-none"
+          />
+        </div>
+        {fieldErrors.expectedAmount ? <p className="mt-1 text-sm text-red-700">{fieldErrors.expectedAmount}</p> : null}
       </fieldset>
 
       {/* Time slot */}
